@@ -1,5 +1,33 @@
 import { expect, test } from "./fixtures";
 
+test.describe("static walkthrough", () => {
+  test.use({ javaScriptEnabled: false, viewport: { width: 360, height: 760 } });
+
+  test("a direct link keeps the Friday example in view when fonts arrive late", async ({
+    page,
+  }) => {
+    let releaseFonts!: () => void;
+    const fonts = new Promise<void>((resolve) => {
+      releaseFonts = resolve;
+    });
+    await page.route("**/*.woff2", async (route) => {
+      await fonts;
+      await route.continue();
+    });
+    const title = page.locator("#example-title");
+    try {
+      await page.goto("./#example", { waitUntil: "domcontentloaded" });
+      await expect(title).toBeInViewport({ ratio: 1 });
+    } finally {
+      releaseFonts();
+    }
+    await page.waitForLoadState("load");
+    await page.evaluate(() => document.fonts.ready);
+    await expect(title).toBeInViewport({ ratio: 1 });
+    await expect(title).toContainText("$10,000 bill due Friday");
+  });
+});
+
 test("the mobile example separates collecting from the fund and paying a supplier", async ({
   page,
 }) => {

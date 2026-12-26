@@ -10,6 +10,8 @@
 }
 .copy h1 {
   font-size: min(7.1vw, 100px);
+  /* Match Newsreader’s x-height so the fallback keeps the example in place. */
+  font-size-adjust: 0.426;
   letter-spacing: -0.052em;
   line-height: 0.9;
   margin: clamp(36px, 3.1vw, 48px) 0 21px -0.036em;
