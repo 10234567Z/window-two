@@ -35,7 +35,7 @@ The [order check](../packages/settlement/src/identity.ts) verifies a direct crea
 
 1. Open the invitation or paste the creation hash into **Orders → Open an order → Check order**. Verify the roster and registrar before connecting. Confirm the displayed **Holder** number.
 2. Enter `0` through `800000` shares. A holder sitting out must still submit `0`. Choose **Review instruction**, inspect the exact reservation and free shares, then **Encrypt & reserve**. Check the account and controller before signing. A mined reservation cannot be edited or withdrawn individually.
-3. Refresh and confirm **Reserved** beside your slot. Choose **Decrypt statement** and authorize the private read if prompted. Check that reserved equals remaining, free equals `800,000 − reserved`, and credit and receipts are zero. Disconnect before changing operators.
+3. Refresh and confirm **Submitted** beside your slot. Choose **Decrypt statement** and authorize the private read if prompted. Check that reserved equals remaining, free equals `800,000 − reserved`, and credit and receipts are zero. Disconnect before changing operators.
 
 Anyone can select a submitted slot under **Who has access? → Check permissions**. At the displayed block, the app reads the [Zama access list](../packages/settlement/src/access.ts) for that reservation handle. Check direct persistent grants for the controller, holder and registrar, the other three holders and, if connected, your own wallet. After sealing, compare the public flag for the reservation with the flag for the separate admission result. The check opens no amount. It does not enumerate every address, test delegated rights or establish that a signer successfully decrypted a value.
 

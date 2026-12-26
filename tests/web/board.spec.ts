@@ -44,6 +44,8 @@ test("verified order shows public grants separately from admission and clears ol
   await page.getByRole("button", { name: "Check order" }).click();
   await expect(page.getByText("Creation verified")).toBeVisible();
   await expect(page.getByText(/· Public view/)).toBeVisible();
+  await expect(page.getByText("Submitted", { exact: true })).toHaveCount(4);
+  await expect(page.getByText(/Dispatch deadline/)).toHaveCount(0);
 
   const panel = page.locator("section").filter({ hasText: "Who has access?" });
   const selector = panel.getByRole("combobox", { name: "Reservation" });

@@ -263,7 +263,7 @@ export function Board({ hash, back }: { hash: string; back: () => void }) {
                       </dt>
                       <dd>
                         {data.submitted[i]
-                          ? "Reserved"
+                          ? "Submitted"
                           : data.phase === "Voided"
                             ? "Closed"
                             : "Waiting"}
@@ -271,11 +271,13 @@ export function Board({ hash, back }: { hash: string; back: () => void }) {
                     </div>
                   ))}
                 </dl>
-                <div className="small subtle">
-                  Dispatch deadline
-                  <br />
-                  {utc(data.deadline)}
-                </div>
+                {(data.phase === "Intake" || data.phase === "Sealed") && (
+                  <div className="small subtle">
+                    Dispatch deadline
+                    <br />
+                    {utc(data.deadline)}
+                  </div>
+                )}
               </section>
               <section className="panel column">
                 <h3>Order details</h3>
