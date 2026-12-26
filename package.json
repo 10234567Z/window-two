@@ -19,6 +19,7 @@
     "verify": "tsx scripts/verify-transactions.ts",
     "test:web": "playwright test",
     "test:web:live": "WEB_LIVE=1 playwright test live.spec.ts",
+    "pretest:web:hosted": "npm run compile",
     "test:web:hosted": "WEB_HOSTED=1 WEB_LIVE=1 playwright test",
     "build:pages": "NEXT_PUBLIC_BASE_PATH=/window-two npm run build",
     "pretestnet": "npm run compile",
