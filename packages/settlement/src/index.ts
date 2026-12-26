@@ -14,3 +14,5 @@ export { verifyBacking, type Backing } from "./backing.ts";
 export { locateFunding } from "./funding-log.ts";
 export { verifyPublished, type PublishedPayment } from "./published.ts";
 export { verifyDispatch } from "./dispatch.ts";
+export { verifyReservation } from "./reservation.ts";
+export { verifyClaim } from "./claim.ts";
