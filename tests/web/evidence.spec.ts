@@ -21,8 +21,14 @@ test("evidence has no default verdict and all three order invitations work", asy
   expect(ids.size).toBe(3);
 });
 
-test("a network failure never produces a payment verdict or a refusal", async ({ page }) => {
-  await page.route("https://**/*", (route) => route.abort());
+test("a network failure never produces a payment verdict or a refusal", async ({
+  page,
+  baseURL,
+}) => {
+  await page.route(
+    (url) => url.origin !== new URL(baseURL!).origin,
+    (route) => route.abort(),
+  );
   await page.goto("evidence/");
   for (const name of ["Verify both receipts", "Verify order", "Test private access"]) {
     await page.getByRole("button", { name, exact: true }).click();

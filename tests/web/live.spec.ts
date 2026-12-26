@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { RPCS } from "@window-two/settlement/network";
 
 test.skip(process.env.WEB_LIVE !== "1", "Set WEB_LIVE=1 for public RPC and FHE proof checks");
 test.describe.configure({ timeout: 180_000 });
@@ -115,7 +116,7 @@ test("one encrypted reservation passes a real BSC testnet simulation", async ({ 
   await expect(page.getByRole("textbox", { name: "Shares to reserve" })).toBeEmpty();
 });
 
-test("public disclosures prove different amounts for two successful payments", async ({ page }) => {
+async function verifyReceipts(page: Page) {
   await page.goto("evidence/");
   await page.getByRole("button", { name: "Verify both receipts" }).click();
   const verified = page.getByText(/Both receipts verified/);
@@ -125,10 +126,34 @@ test("public disclosures prove different amounts for two successful payments", a
   await expect(verified).toBeVisible();
   await expect(page.locator('article[data-outcome="ship"] strong')).toHaveText("10,000.000000");
   await expect(page.locator('article[data-outcome="hold"] strong')).toHaveText("0.000000");
+}
+
+test("public disclosures prove different amounts for two successful payments", async ({ page }) => {
+  await verifyReceipts(page);
   await page.setViewportSize({ width: 320, height: 720 });
   for (const summary of await page.locator("article summary").all()) await summary.click();
   await expect(page.locator("article").getByText("Output handle")).toHaveCount(2);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test("live receipts survive an unavailable primary node and missing historical storage", async ({
+  page,
+}) => {
+  const primary = new URL(RPCS[0]).origin;
+  const ordinary = new Set(RPCS.map((url) => new URL(url).origin));
+  const slots = new Set<string>();
+  await page.route("**/*", (route) => {
+    const request = route.request();
+    const { origin } = new URL(request.url());
+    if (origin === primary) return route.abort();
+    if (request.method() === "POST" && request.postDataJSON().method === "eth_getStorageAt") {
+      if (ordinary.has(origin)) return route.abort();
+      slots.add(request.postDataJSON().params[2]);
+    }
+    return route.fallback();
+  });
+  await verifyReceipts(page);
+  expect(slots.size).toBe(6);
 });
 
 test("a new, unrelated identity is explicitly denied a private read", async ({ page }) => {

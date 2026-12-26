@@ -84,5 +84,8 @@ contents of the tested `apps/web/out/`, keeping `index.html`, `404.html`,
 empty `.nojekyll` there so Pages serves `_next/` unchanged. GitHub supplies the
 `/window-two/` prefix; do not add another directory for it.
 
-After publication, check [the site](https://10234567z.github.io/window-two/)
-and reload a nested route such as `/window-two/orders/` directly.
+After publication, run `npm run test:web:hosted` for the complete Chromium suite
+against [the site](https://10234567z.github.io/window-two/). This skips the local
+server. Wallet interaction tests still use isolated fixtures. The live checks use
+public data, including a second pass over both supplier disclosures with the primary
+RPC blocked and all six historical storage reads directed to archive nodes.
