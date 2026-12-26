@@ -17,6 +17,8 @@ export const RPCS = [
   "https://bsc-testnet-dataseed.bnbchain.org",
   "https://bsc-testnet-rpc.publicnode.com",
   "https://bsc-testnet.bnbchain.org",
+  // The dataseeds can prune historical storage needed for wrapper verification.
+  "https://bnb-testnet.api.onfinality.io/public",
 ] as const;
 export const EXPLORER = "https://testnet.bscscan.com";
 
@@ -26,7 +28,15 @@ export function network(): PublicClient {
     pollingInterval: 1_600,
     cacheTime: 0,
     transport: fallback(
-      RPCS.map((url) => http(url, { retryCount: 0, timeout: 12_000 })),
+      RPCS.map((url, i) =>
+        http(url, {
+          retryCount: 0,
+          timeout: 12_000,
+          // Submit a signed transaction once. A lost response requires hash recovery.
+          methods:
+            i === 0 ? undefined : { exclude: ["eth_sendRawTransaction", "eth_sendTransaction"] },
+        }),
+      ),
       {
         retryCount: 0,
       },
