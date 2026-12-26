@@ -166,6 +166,12 @@ export function StatementPanel({ account, slot, data, rows, claimed, disabled, s
               The latest payment arrived. The private share balance will update after allocation.
             </p>
           )}
+          {slot >= 0 && result.credit > 0n && (
+            <p className="small subtle">
+              You’ll claim the full credit available when the transaction executes. A new allocation
+              can change this amount. Check the token receipt after confirmation.
+            </p>
+          )}
           {slot >= 0 && (
             <div className="actions">
               {result.credit > 0n && (
@@ -176,7 +182,7 @@ export function StatementPanel({ account, slot, data, rows, claimed, disabled, s
                   onClick={() => void submit({ kind: "claim" })}
                 >
                   <ArrowDownToLine size={17} />
-                  Claim {formatUnits6(result.credit)}
+                  Claim all available
                 </button>
               )}
               {result.received > 0n && (

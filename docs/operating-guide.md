@@ -64,7 +64,7 @@ As registrar, choose **Verify mints**. This opens the controller’s `fills(i).w
 ## 5. Holder: claim and pay
 
 1. Refresh and **Decrypt statement**. Use **Show exact amount** under **Available now**. Check **Private allocations**; a pending field awaits its allocation transaction. Earlier credit stays claimable during later installments.
-2. Select **Claim** for positive credit. The contract requests all available credit at execution, so a new allocation can change the amount since review. After confirmation reopen the statement. Check the latest token receipt, **Received to date** and any unpaid credit. A zero transfer leaves credit outstanding.
+2. Select **Claim all available** for positive credit. The contract requests all available credit at execution, so a new allocation can change the amount since review. After confirmation reopen the statement. Check the latest token receipt, **Received to date** and any unpaid credit. A zero transfer leaves credit outstanding.
 3. In **Payments → Send payment**, choose **Open balance** and **Show exact amount**. This is wallet cash across sources. Unclaimed credit is unavailable here. Confirm the supplier wallet and invoice independently, enter the exact amount and choose **Review payment**.
 4. Verify the destination and amount, then **Encrypt & pay**. The [transaction builder](../packages/settlement/src/transactions.ts) checks the full balance and rechecks its handle before submission. A later balance change can still cause a zero transfer.
 5. Save the payment hash. After two confirmations select **Verify transfer**. Check the actual amount, then **Copy receipt link** for the supplier. The link carries the public payment hash. Never substitute an order ID, approval or claim hash for this payment.

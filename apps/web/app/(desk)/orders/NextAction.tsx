@@ -180,6 +180,12 @@ function Reserve({ submit, disabled }: Control) {
         You can submit once. The registrar can see this amount. The other holders can’t open your
         statement.
       </p>
+      {review !== undefined && (
+        <p className="small subtle">
+          Dispatch is irreversible. The registrar sets the price and timing of each installment.
+          There is no deadline for the fund to pay after dispatch.
+        </p>
+      )}
       <Notice error={error} />
       <div className="actions">
         <button className="button" type="submit" disabled={disabled}>

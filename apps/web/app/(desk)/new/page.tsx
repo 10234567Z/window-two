@@ -60,8 +60,8 @@ export default function Create() {
           <section className="panel column">
             <h3>Check the group first</h3>
             <p className="subtle small">
-              Use four independent test wallets. An order needs 1,000–900,000 shares in total and
-              enough participation outside the two largest reservations.
+              Use four independent test wallets. The order needs 1,000–900,000 shares in total. The
+              two smallest reservations together must equal at least one fifth of the largest.
             </p>
             <Link className="plainLink" href="/privacy/">
               Review the concentration rule <ArrowRight size={16} />
