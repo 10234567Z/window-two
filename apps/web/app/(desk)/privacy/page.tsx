@@ -72,9 +72,14 @@ export default function Privacy() {
           <details>
             <summary>What does a wallet signature authorize?</summary>
             <p>
-              A read signature authorizes decryption for the designated contract and address.
-              Statements stay accessible to authorized wallets on the protocol. This page keeps its
-              private read session in memory. Disconnect to clear the current view.
+              A read signature gives this session one day to open amounts your address is allowed to
+              read. A new request can include earlier contracts from this session. After a claim,
+              for example, you may see both the order and the token. Check every address before
+              signing.
+            </p>
+            <p>
+              Disconnect to clear the in-memory session and private amounts on this page. You keep
+              your underlying access to the order.
             </p>
             <p>
               Transactions require a separate network confirmation. Check the network, registrar,

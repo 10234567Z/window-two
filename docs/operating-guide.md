@@ -17,6 +17,10 @@ Open the local address printed by the web server. The development script compile
 - Agree on holder order, registrar identity, installment terms and a channel for sharing hashes. Check ownership independently. The registrar can read all four statements. The roster is public, and later slots can receive rounding remainders.
 - Use unsigned decimal amounts with up to six fractional digits. The [protocol](protocol.md) lists token addresses, limits, privacy risks and accounting checks. Treat a token configuration, observer, pause, restriction or capacity warning as a reason to stop and investigate.
 
+### Check a read request
+
+The app asks for a one-day `UserDecryptRequestVerification` signature on chain 97. Check every entry in `contractAddresses`. The SDK can include contracts already opened during the session: reading a claim receipt after a private statement can list both the order controller and [cUSDCMock](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78). This signature authorizes reads of permitted amounts through the session key. Spending requires a separate transaction. Disconnecting clears the local session; it does not revoke on-chain grants or invalidate a previously issued signature.
+
 **Optional proof check:** In **Privacy → Test encryption**, choose **One instruction** or **Four holders**, enter test amounts and select **Encrypt & check**. The [simulation](../packages/settlement/src/preflight.ts) uses temporary identities, encrypted inputs and a testnet RPC. Four holders also exercise sealing. The node discards changes. A returned handle confirms simulated processing; it cannot be opened to determine admission or used as an order ID.
 
 ## 1. Registrar: create and invite
