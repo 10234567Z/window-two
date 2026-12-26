@@ -1,139 +1,236 @@
 WEBVTT
 
-00:00:00.167 --> 00:00:01.755
-Say it’s Friday afternoon
+00:00:00.167 --> 00:00:01.555
+Your truck’s loaded.
 
-00:00:01.767 --> 00:00:04.821
-and I need to pay my supplier $10,000
+00:00:01.567 --> 00:00:05.855
+I send you this transaction and say
+I’ve paid your $10,000 invoice.
 
-00:00:04.833 --> 00:00:06.788
-before they’ll ship my order.
+00:00:05.867 --> 00:00:07.488
+Would you let the truck go?
 
-00:00:06.800 --> 00:00:09.755
-I’m selling some of my fund shares
-to cover the bill,
+00:00:07.500 --> 00:00:10.388
+Before you say yes,
+look at this other one.
 
-00:00:09.767 --> 00:00:12.921
-but the sale won’t be complete
-until Monday.
+00:00:10.400 --> 00:00:11.955
+Both say success.
 
-00:00:12.933 --> 00:00:16.588
-Now, the fund is buying back
-some of those shares today,
+00:00:11.967 --> 00:00:15.088
+They even used exactly
+the same amount of gas.
 
-00:00:16.600 --> 00:00:19.921
-and it lets me collect the money
-as soon as they’re sold.
+00:00:15.100 --> 00:00:17.355
+But only one supplier got paid.
 
-00:00:19.933 --> 00:00:22.688
-Let me show you
-how that works in Window Two.
+00:00:17.367 --> 00:00:19.955
+My supplier needs to know
+what I paid them.
 
-00:00:22.700 --> 00:00:25.288
-There are four of us
-selling shares together.
+00:00:19.967 --> 00:00:23.555
+Why should they also see
+how much I’m taking out of my fund?
 
-00:00:25.300 --> 00:00:27.755
-We each choose how many shares to sell,
+00:00:23.567 --> 00:00:25.655
+Here’s how I use Window Two.
 
-00:00:27.767 --> 00:00:31.488
-and Window Two uses Zama
-to work out everyone’s payout
+00:00:25.667 --> 00:00:29.155
+It’s Friday, and I’m selling
+fund shares to cover that bill.
 
-00:00:31.500 --> 00:00:33.921
-while keeping those numbers encrypted.
+00:00:29.167 --> 00:00:31.221
+My fund lets me collect in parts,
 
-00:00:33.933 --> 00:00:35.755
-Here on my statement, you can see
+00:00:31.233 --> 00:00:34.521
+so I can use Friday’s money
+without waiting till Monday.
 
-00:00:35.767 --> 00:00:40.221
-my share of Friday’s sale
-comes to exactly 10,000 tokens.
+00:00:34.533 --> 00:00:38.921
+In one real fund, we found
+nearly 73 hours between installments.
 
-00:00:40.233 --> 00:00:42.021
-That’s enough to cover the bill,
+00:00:38.933 --> 00:00:40.455
+We’ve compressed that weekend
 
-00:00:42.033 --> 00:00:45.488
-so I click Claim
-to move them into my wallet.
+00:00:40.467 --> 00:00:43.188
+for this demo
+on the BNB Smart Chain testnet.
 
-00:00:45.500 --> 00:00:48.955
-From there, I make
-a separate payment to my supplier.
+00:00:43.200 --> 00:00:45.255
+I enter how many shares I want to sell
 
-00:00:48.967 --> 00:00:51.255
-If we switch over
-to my supplier’s view,
+00:00:45.267 --> 00:00:47.721
+and click Encrypt & reserve.
 
-00:00:51.267 --> 00:00:54.521
-the receipt shows
-all 10,000 came through.
+00:00:47.733 --> 00:00:49.155
+See these four wallets?
 
-00:00:54.533 --> 00:00:56.655
-They can check that
-against the invoice
+00:00:49.167 --> 00:00:50.921
+One of us entered zero.
 
-00:00:56.667 --> 00:00:58.788
-without seeing my fund statement.
+00:00:50.933 --> 00:00:53.321
+You can’t tell which one from this list.
 
-00:00:58.800 --> 00:01:01.821
-On Monday, the fund buys
-the rest of my shares
+00:00:53.333 --> 00:00:56.288
+Let’s try opening my request
+with a fresh wallet.
 
-00:01:01.833 --> 00:01:04.855
-and I collect the balance
-from the same order.
+00:00:56.300 --> 00:00:58.088
+Zama denies access.
 
-00:01:04.867 --> 00:01:07.755
-By then, my supplier’s
-already been paid.
+00:00:58.100 --> 00:01:01.888
+Switch back to my wallet,
+and there’s the exact number I entered.
 
-00:01:07.767 --> 00:01:09.921
-To see why that receipt matters,
+00:01:01.900 --> 00:01:04.921
+The fund’s registrar can
+read all four statements.
 
-00:01:09.933 --> 00:01:12.388
-take a look at
-this other buyer’s wallet.
+00:01:04.933 --> 00:01:06.655
+I can only open mine.
 
-00:01:12.400 --> 00:01:14.221
-It looks like they’ve got 10,000,
+00:01:06.667 --> 00:01:09.955
+Now, if one investor makes up
+almost the whole order,
 
-00:01:14.233 --> 00:01:16.221
-but that number’s rounded up.
+00:01:09.967 --> 00:01:13.055
+even the total could give away
+how much they’re selling.
 
-00:01:16.233 --> 00:01:17.788
-When I expand the balance,
+00:01:13.067 --> 00:01:15.955
+We tried that with 98% in one wallet.
 
-00:01:17.800 --> 00:01:21.321
-you can see they’re
+00:01:15.967 --> 00:01:17.621
+The contract rejected the order
+
+00:01:17.633 --> 00:01:20.488
+and returned the shares
+without revealing the total.
+
+00:01:20.500 --> 00:01:23.321
+Our order passed.
+Here’s the public total,
+
+00:01:23.333 --> 00:01:25.788
+and here’s what
+the fund bought on Friday.
+
+00:01:25.800 --> 00:01:28.155
+So how does it work out my share?
+
+00:01:28.167 --> 00:01:30.055
+Zama’s fully homomorphic encryption
+
+00:01:30.067 --> 00:01:33.988
+lets the contract do the maths
+directly on our encrypted requests.
+
+00:01:34.000 --> 00:01:36.921
+I’ve got exactly
+10,000 tokens available.
+
+00:01:36.933 --> 00:01:39.188
+My unsold shares stay in the order.
+
+00:01:39.200 --> 00:01:42.255
+I click Claim
+to move the money into my wallet,
+
+00:01:42.267 --> 00:01:44.321
+then pay my supplier separately.
+
+00:01:44.333 --> 00:01:48.121
+Now I’m using the supplier’s wallet
+to open the receipt privately.
+
+00:01:48.133 --> 00:01:51.821
+The payer matches the invoice
+and all 10,000 came through.
+
+00:01:51.833 --> 00:01:53.255
+This truck can go.
+
+00:01:53.267 --> 00:01:56.488
+On Monday I collect over 69,000 more.
+
+00:01:56.500 --> 00:01:58.355
+You’re seeing that on my screen.
+
+00:01:58.367 --> 00:02:00.388
+Friday’s receipt won’t tell you that.
+
+00:02:00.400 --> 00:02:02.788
+So what about that other transaction?
+
+00:02:02.800 --> 00:02:05.521
+We ran a separate test
+with a different buyer.
+
+00:02:05.533 --> 00:02:07.421
+Same group totals, but we moved
+
+00:02:07.433 --> 00:02:10.455
+one millionth of a share
+between two investors.
+
+00:02:10.467 --> 00:02:12.755
+Both balances round to 10,000.
+
+00:02:12.767 --> 00:02:14.455
+But when I expand this one,
+
+00:02:14.467 --> 00:02:17.788
+the second buyer is
 one millionth of a token short.
 
-00:01:21.333 --> 00:01:24.321
-Window Two caught that
-and blocked the payment.
+00:02:17.800 --> 00:02:19.855
+Window Two blocked the payment.
 
-00:01:24.333 --> 00:01:27.321
+00:02:19.867 --> 00:02:22.621
 So just for this test,
 we went outside the app
 
-00:01:27.333 --> 00:01:31.121
+00:02:22.633 --> 00:02:26.021
 and asked the token contract
 to send all 10,000.
 
-00:01:31.133 --> 00:01:32.621
-The request went through,
+00:02:26.033 --> 00:02:28.421
+If the token said
+“insufficient funds”,
 
-00:01:32.633 --> 00:01:35.855
-but this token sends
-the full amount or nothing.
+00:02:28.433 --> 00:02:30.621
+everyone would know
+the buyer was short.
 
-00:01:35.867 --> 00:01:39.388
-So when we open the second receipt,
-it shows zero.
+00:02:30.633 --> 00:02:34.555
+So it sends the full amount or nothing,
+and encrypts the result.
 
-00:01:39.400 --> 00:01:41.488
-We’ve published both test receipts
+00:02:34.567 --> 00:02:37.555
+That green tick
+tells you the request ran.
 
-00:01:41.500 --> 00:01:45.167
-so you can check them here
-without connecting a wallet.
+00:02:37.567 --> 00:02:40.888
+The second supplier
+opens the receipt and sees zero.
+
+00:02:40.900 --> 00:02:45.321
+For this demo, the suppliers made
+both payment amounts permanently public.
+
+00:02:45.333 --> 00:02:48.655
+Go to Evidence and click
+“Verify both receipts”.
+
+00:02:48.667 --> 00:02:50.621
+You don’t even need a wallet.
+
+00:02:50.633 --> 00:02:53.121
+Then try opening my share request.
+
+00:02:53.133 --> 00:02:54.955
+You know which truck to let go,
+
+00:02:54.967 --> 00:02:57.833
+and you still can’t open my statement.
