@@ -105,7 +105,7 @@ export function allocate(
   };
 }
 
-/** Check the gate and lifetime cash cap when replaying an order from intake. */
+/** Replay only installments the contract accepts. Zero/zero is a no-op in allocate alone. */
 export function allocateSequence(reserved: Four, fills: readonly { sold: bigint; cash: bigint }[]) {
   if (!checkPolicy(reserved)) throw new RangeError("Order blocked");
   if (!Array.isArray(fills)) throw new TypeError("Expected a list of fills");
@@ -113,9 +113,12 @@ export function allocateSequence(reserved: Four, fills: readonly { sold: bigint;
   let collected = 0n;
   return Array.from(fills, ({ sold, cash }) => {
     bounded(cash, CASH_CAP - collected);
+    if (cash === 0n) throw new RangeError("Each installment must be funded");
     const allocation = allocate(remaining, sold, cash);
     collected += cash;
     remaining = allocation.remaining;
+    if (collected === CASH_CAP && remaining.some((q) => q > 0n))
+      throw new RangeError("Leave cash capacity for the final installment");
     return allocation;
   });
 }

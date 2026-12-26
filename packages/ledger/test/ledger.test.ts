@@ -136,7 +136,9 @@ test("wide products and the inclusive cumulative cash cap", () => {
   assert.ok(sum(max) * cap > 2n ** 64n);
   assert.deepEqual(allocate(max, sum(max), cap).credits, [cap / 4n, cap / 4n, cap / 4n, cap / 4n]);
   const partial = { sold: 1n, cash: cap - 1n };
-  assert.equal(allocateSequence(max, [partial, { sold: 1n, cash: 1n }]).length, 2);
+  assert.equal(allocateSequence(max, [partial, { sold: sum(max) - 1n, cash: 1n }]).length, 2);
+  assert.throws(() => allocateSequence(max, [partial, { sold: 1n, cash: 1n }]), /capacity/);
+  assert.throws(() => allocateSequence(max, [{ sold: 0n, cash: 0n }]), /funded/);
   assert.throws(() => allocateSequence(max, [partial, { sold: 1n, cash: 2n }]), RangeError);
 });
 
