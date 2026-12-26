@@ -16,6 +16,7 @@ import { ConnectButton, useDesk } from "@/components/Desk";
 import { CopyButton, Explorer, Notice, PageTitle } from "@/components/ui";
 import { TxFeedback } from "@/components/TxFeedback";
 import { compact, message, utc } from "@/lib/human";
+import { base, orderUrl } from "@/lib/paths";
 import { useTransaction } from "@/lib/useTransaction";
 import { InstallmentMints } from "./InstallmentMints";
 import { NextAction } from "./NextAction";
@@ -42,7 +43,7 @@ export function Board({ hash, back }: { hash: string; back: () => void }) {
   const [revision, setRevision] = useState(0);
   const [end, setEnd] = useState<bigint>();
   const [claimed, setClaimed] = useState<Hex>();
-  const tx = useTransaction(`order:${hash}`);
+  const tx = useTransaction(`order:${hash.toLowerCase()}`);
   const locked = tx.locked || loading || !!error;
   const inFlight = useRef(false);
 
@@ -113,7 +114,12 @@ export function Board({ hash, back }: { hash: string; back: () => void }) {
           All orders
         </button>
         <div className="row">
-          {data && <CopyButton text={window.location.href} label="Copy order link" />}
+          {data && (
+            <CopyButton
+              text={`${window.location.origin}${base}${orderUrl(data.order.hash)}`}
+              label="Copy order link"
+            />
+          )}
           <button className="button secondary sm" onClick={refresh} disabled={loading || !!tx.busy}>
             <RefreshCcw className={loading ? "spin" : ""} size={14} />
             Refresh

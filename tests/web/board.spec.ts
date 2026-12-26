@@ -2,6 +2,17 @@ import { boardRpc, hash, release, reservations } from "./board-rpc";
 import { expect, test } from "./fixtures";
 import { address, connect, inject, methods } from "./wallet";
 
+test("shared links contain only the verified creation hash", async ({ page, context, baseURL }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await boardRpc(page);
+  await page.goto(`orders/?ref=private#0x${hash.slice(2).toUpperCase()}`);
+  await page.getByRole("button", { name: "Copy order link" }).click();
+  await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    new URL(`orders/#${hash}`, baseURL).href,
+  );
+});
+
 test("a missing funding log asks for evidence and never treats the installment as verified", async ({
   page,
 }) => {
