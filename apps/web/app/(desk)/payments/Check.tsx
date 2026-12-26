@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, CheckCircle2, EyeOff, LockKeyhole, PackageCheck } from "lucide-react";
-import { keccak256, stringToHex, type Hex } from "viem";
+import { keccak256, stringToHex } from "viem";
 import { openReceipt, readReceipt, type Receipt, WRAPPER } from "@window-two/receipt";
 import { formatUnits6, parseUnits6 } from "@window-two/ledger";
 import { address, txId } from "@window-two/settlement/network";
@@ -8,47 +8,58 @@ import { useDesk, ConnectButton } from "@/components/Desk";
 import { BaySignal } from "@/components/art/BaySignal";
 import { CopyButton, Explorer, Notice } from "@/components/ui";
 import { message } from "@/lib/human";
+import { releaseState, type Marker } from "./release";
 import styles from "./payments.module.css";
 
 type Result = Receipt & { amount: bigint; outcome: "ship" | "hold"; expected: bigint };
 const key = (receipt: Receipt) => `window-two:used:${keccak256(stringToHex(receipt.key))}`;
-function used(receipt: Receipt) {
+function markerFor(receipt: Receipt): Marker {
   try {
-    return localStorage.getItem(key(receipt)) !== null;
+    return localStorage.getItem(key(receipt)) === null ? "unused" : "used";
   } catch {
-    return undefined;
+    return "unavailable";
   }
 }
 
 export function Check({ hash, move }: { hash: string; move: (value: string) => void }) {
   const { account, client } = useDesk();
-  const [input, setInput] = useState(hash);
+  let receiptHash: ReturnType<typeof txId> | undefined;
+  try {
+    if (hash) receiptHash = txId(hash);
+  } catch {
+    // Keep malformed invitation fragments out of wallet and receipt requests.
+  }
+  const [input, setInput] = useState("");
   const [from, setFrom] = useState("");
   const [bill, setBill] = useState("");
   const [result, setResult] = useState<Result>();
   const [busy, setBusy] = useState("");
-  const [error, setError] = useState("");
-  const [saved, setSaved] = useState<boolean>();
+  const [error, setError] = useState(
+    hash && !receiptHash ? "Invalid receipt link. Enter the payment transaction hash." : "",
+  );
+  const [marker, setMarker] = useState<Marker>("unavailable");
   const [matched, setMatched] = useState(false);
   const running = useRef(false);
-  const paid = result?.outcome === "ship";
-  const hasReceipt = hash !== "";
-  const release = paid && !saved && saved !== undefined;
+  const state = result && releaseState(result.outcome, marker);
+  const released = state === "released";
+  const release = state === "matched";
   useEffect(() => {
-    if (!result) return;
-    const sync = () => setSaved(used(result));
+    if (!result || marker !== "unused") return;
+    const sync = (event: StorageEvent) => {
+      if (event.key === key(result) && event.newValue !== null) setMarker("used");
+    };
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
-  }, [result]);
+  }, [result, marker]);
   async function verify() {
-    if (!account || running.current) return;
+    if (!account || !receiptHash || running.current) return;
     running.current = true;
     setError("");
     try {
       const expected = parseUnits6(bill.trim());
       if (expected <= 0n || expected >= 1n << 64n)
         throw Error("Enter a positive invoice amount, up to six decimals.");
-      const ref = { from: address(from), to: account.from, hash: txId(hash) };
+      const ref = { from: address(from), to: account.from, hash: receiptHash };
       setBusy("Checking the network, token, sender and recipient…");
       await readReceipt(client, ref);
       setBusy("Opening the encrypted receipt. Sign the read request if asked…");
@@ -59,7 +70,7 @@ export function Check({ hash, move }: { hash: string; move: (value: string) => v
         await account.session(),
         expected,
       );
-      setSaved(used(opened));
+      setMarker(markerFor(opened));
       setMatched(false);
       setResult({ ...opened, expected });
       setBill("");
@@ -90,15 +101,15 @@ export function Check({ hash, move }: { hash: string; move: (value: string) => v
       )
         throw Error("Receipt changed. Stop and review the transaction.");
       const record = () => {
-        if (used(result) !== false)
+        if (markerFor(result) !== "unused")
           throw Error("Unable to mark this receipt. Check for a previous release.");
         localStorage.setItem(key(result), "used");
-        setSaved(true);
+        setMarker("marked");
       };
       if (navigator.locks) await navigator.locks.request(key(result), record);
       else record();
     } catch (e) {
-      setSaved(used(result));
+      setMarker(markerFor(result));
       setError(message(e, "Couldn’t save this release. Check your storage settings."));
     } finally {
       running.current = false;
@@ -107,7 +118,7 @@ export function Check({ hash, move }: { hash: string; move: (value: string) => v
   }
   const hide = () => {
     setResult(undefined);
-    setSaved(undefined);
+    setMarker("unavailable");
     setError("");
     setBill("");
     setFrom("");
@@ -130,7 +141,7 @@ export function Check({ hash, move }: { hash: string; move: (value: string) => v
             </button>
           )}
         </div>
-        {!hasReceipt ? (
+        {!receiptHash ? (
           <form
             autoComplete="off"
             className="column"
@@ -167,8 +178,16 @@ export function Check({ hash, move }: { hash: string; move: (value: string) => v
           </form>
         ) : result ? (
           <div className="column">
-            <h2>{saved ? "Already marked" : paid ? "Payment matched" : "Hold shipment"}</h2>
-            <div className={`${styles.amountBox} ${paid ? "" : styles.short}`}>
+            <h2 aria-live="polite">
+              {released
+                ? "Shipment marked released"
+                : release
+                  ? "Payment matched"
+                  : state === "duplicate"
+                    ? "Already marked"
+                    : "Hold shipment"}
+            </h2>
+            <div className={`${styles.amountBox} ${release || released ? "" : styles.short}`}>
               <span>Received · cUSDCMock</span>
               <strong>{formatUnits6(result.amount)}</strong>
               <div>Expected {formatUnits6(result.expected)}</div>
@@ -193,8 +212,19 @@ export function Check({ hash, move }: { hash: string; move: (value: string) => v
                 </dd>
               </div>
             </dl>
+            <div className="field">
+              Receipt key
+              <div className={styles.txHash}>
+                <code>{result.key}</code>
+                <CopyButton iconOnly label="Copy receipt key" text={result.key} />
+              </div>
+            </div>
             {release && (
               <>
+                <p className="subtle small">
+                  Check this key in your shared records and record it against one unpaid invoice.
+                  This browser can’t detect use on another device or after storage is cleared.
+                </p>
                 <label className="check">
                   <input
                     type="checkbox"
@@ -214,17 +244,19 @@ export function Check({ hash, move }: { hash: string; move: (value: string) => v
                   Mark shipment released
                 </button>
                 <p className="subtle small">
-                  Records this receipt as used in this browser only. It cannot stop reuse on other
-                  devices or dispatch physical goods.
+                  Marks this receipt as used in this browser only. No goods are dispatched.
                 </p>
               </>
             )}
-            {saved && (
+            {released && (
+              <p>Marked in this browser only. Keep the receipt key in your shared records.</p>
+            )}
+            {marker === "used" && (
               <p className="subtle small">
                 This receipt has been marked used in this browser. Do not release a second shipment.
               </p>
             )}
-            {paid && saved === undefined && (
+            {marker === "unavailable" && (
               <Notice error="Local storage unavailable. Confirm prior use in your own records." />
             )}
             <button className="plainLink" type="button" onClick={different} disabled={!!busy}>
@@ -235,7 +267,7 @@ export function Check({ hash, move }: { hash: string; move: (value: string) => v
           <>
             <h2>Match your invoice</h2>
             <div className="spread">
-              {/^(0x)[0-9a-f]{64}$/i.test(hash) && <Explorer id={hash as Hex} />}
+              <Explorer id={receiptHash} />
               <button className="plainLink" type="button" disabled={!!busy} onClick={different}>
                 Change hash
               </button>
@@ -311,20 +343,20 @@ export function Check({ hash, move }: { hash: string; move: (value: string) => v
       </section>
       <aside className="column">
         <section className={styles.signal}>
-          <BaySignal state={saved ? "ship" : result ? "hold" : "idle"} />
+          <BaySignal state={released ? "ship" : result ? "hold" : "idle"} />
           <div>
             <span className="label">Loading bay · 02</span>
             <h2>
-              {saved
+              {released
                 ? "Released"
                 : !result
                   ? "Awaiting receipt"
                   : release
-                    ? "Ready to ship"
+                    ? "Confirm invoice"
                     : "Hold"}
             </h2>
             <p>
-              {saved
+              {released
                 ? "Marked in this browser."
                 : !result
                   ? "Only the receiving wallet can confirm the amount here."

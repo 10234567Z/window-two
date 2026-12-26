@@ -69,6 +69,8 @@ As registrar, choose **Verify mints**. This opens the controller’s `fills(i).w
 4. Verify the destination and amount, then **Encrypt & pay**. The [transaction builder](../packages/settlement/src/transactions.ts) checks the full balance and rechecks its handle before submission. A later balance change can still cause a zero transfer.
 5. Save the payment hash. After two confirmations select **Verify transfer**. Check the actual amount, then **Copy receipt link** for the supplier. The link carries the public payment hash. Never substitute an order ID, approval or claim hash for this payment.
 
+If you closed the form, reconnect the original payer and choose **Payments → Send payment → Verify an existing payment**. Enter the original payment hash, supplier and exact invoice amount. After recovering a pending transaction, the hash may already be present. **Verify transfer** only reads the existing transaction.
+
 **Boundary exercise:** Use separate orders and the [reproducible ledger fixtures](protocol.md#reproducible-ledger-fixtures). Keep holder 1’s starting cUSDCMock balance at zero for each case. Pause after allocating fill 1 and claim it before fill 2. Both previews show `10,000.00`. Main makes `10,000.000000` available; control makes `9,999.999999` available. Reviewing a `10,000.000000` payment in control should report a one-atom shortfall and produce no payment hash. The fixture calculations can be checked offline without deploying either order.
 
 ## 6. Supplier: verify before release
