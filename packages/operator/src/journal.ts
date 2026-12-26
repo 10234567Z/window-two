@@ -53,7 +53,8 @@ async function confirm(client: PublicClient, entry: Entry) {
   const hash = entry.hash;
   const receipt = await client.waitForTransactionReceipt({
     hash,
-    confirmations: 2,
+    // The public endpoint distributes requests across nodes with different heads.
+    confirmations: 6,
     timeout: 100_000,
   });
   const [tx, block, observed] = await Promise.all([
@@ -61,31 +62,32 @@ async function confirm(client: PublicClient, entry: Entry) {
     client.getBlock({ blockNumber: receipt.blockNumber }),
     client.getBlockNumber({ cacheTime: 0 }),
   ]);
-  if (
-    receipt.status !== "success" ||
-    receipt.transactionHash !== hash ||
-    tx.hash !== hash ||
-    tx.chainId !== 97 ||
-    tx.nonce !== entry.nonce ||
-    tx.value.toString() !== entry.value ||
-    keccak256(tx.input) !== entry.dataHash ||
-    !isAddressEqual(tx.from, entry.from) ||
-    !isAddressEqual(receipt.from, entry.from) ||
-    (entry.to === null ? tx.to !== null : !tx.to || !isAddressEqual(tx.to, entry.to)) ||
-    block.number !== receipt.blockNumber ||
-    block.hash !== receipt.blockHash ||
-    tx.blockHash !== receipt.blockHash ||
-    tx.blockNumber !== receipt.blockNumber ||
-    tx.transactionIndex !== receipt.transactionIndex ||
-    block.transactions[receipt.transactionIndex] !== hash
-  )
-    throw Error(`Review transaction ${hash} before continuing.`);
+  const checks = {
+    success: receipt.status === "success",
+    hash: receipt.transactionHash === hash && tx.hash === hash,
+    chain: tx.chainId === 97,
+    nonce: tx.nonce === entry.nonce,
+    value: tx.value.toString() === entry.value,
+    calldata: keccak256(tx.input) === entry.dataHash,
+    sender: isAddressEqual(tx.from, entry.from) && isAddressEqual(receipt.from, entry.from),
+    recipient: entry.to === null ? tx.to === null : !!tx.to && isAddressEqual(tx.to, entry.to),
+    canonical: block.number === receipt.blockNumber && block.hash === receipt.blockHash,
+    inclusion: tx.blockNumber === receipt.blockNumber && tx.blockHash === receipt.blockHash,
+    position:
+      tx.transactionIndex === receipt.transactionIndex &&
+      block.transactions[receipt.transactionIndex] === hash,
+  };
+  const failed = Object.entries(checks)
+    .filter(([, ok]) => !ok)
+    .map(([name]) => name);
+  if (failed.length)
+    throw Error(`Review transaction ${hash} before continuing. Failed: ${failed.join(", ")}.`);
   // Load-balanced RPCs can answer the height query from a slightly older node.
   // Wait for more confirmations on the same hash. Never resubmit a transaction.
   if (observed <= receipt.blockNumber) {
     const later = await client.waitForTransactionReceipt({
       hash,
-      confirmations: 4,
+      confirmations: 8,
       timeout: 50_000,
     });
     if (

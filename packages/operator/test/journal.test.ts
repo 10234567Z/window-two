@@ -151,7 +151,7 @@ test("a lagging height gets one read retry for the identical receipt without a n
   const wait = signer.client.waitForTransactionReceipt;
   signer.client.waitForTransactionReceipt = async (args) => ({
     ...(await wait(args)),
-    blockHash: args.confirmations === 4 ? toHex(999, { size: 32 }) : toHex(123, { size: 32 }),
+    blockHash: args.confirmations === 8 ? toHex(999, { size: 32 }) : toHex(123, { size: 32 }),
   });
   await assert.rejects(run(), /confirmation height/);
   assert.equal(state.sends, 1);
