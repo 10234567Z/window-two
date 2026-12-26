@@ -12,7 +12,8 @@
         {
           "at": 8.4,
           "text": "You’ve asked to sell your fund shares. Your fund allows partial payouts.",
-          "onScreen": true
+          "onScreen": true,
+          "announcement": "You’re selling fund shares. Your fund allows partial payouts."
         },
         {
           "at": 13.1,
@@ -79,7 +80,8 @@
         {
           "at": 56.6,
           "text": "You send the 10,000 tokens from your wallet to the supplier in a separate payment.",
-          "onScreen": true
+          "onScreen": true,
+          "announcement": "You pay the supplier ten thousand tokens in a separate step."
         },
         {
           "at": 61.6,
@@ -116,7 +118,8 @@
         {
           "at": 83.733,
           "text": "A different buyer owes 10,000. What if their wallet is just short?",
-          "onScreen": true
+          "onScreen": true,
+          "announcement": "Separate test. A different buyer owes ten thousand."
         },
         {
           "at": 87.933,
@@ -146,7 +149,8 @@
         {
           "at": 112.867,
           "text": "This token sends the full amount or zero. The second buyer was 0.000001 short, so the token sent zero.",
-          "onScreen": true
+          "onScreen": true,
+          "announcement": "This token sends all or nothing. The second buyer was short, so nothing moved."
         },
         {
           "at": 119.067,

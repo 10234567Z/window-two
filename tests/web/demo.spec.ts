@@ -121,6 +121,25 @@ test("keyboard and pointer chapter jumps start playback and track native seeks",
   await expect(chapters.nth(1)).not.toHaveAttribute("aria-current", "step");
 });
 
+test("screen readers get each silent step without repeating the narration", async ({ page }) => {
+  await page.goto("demo/");
+  const video = page.locator("video");
+  const text = page.getByRole("main").getByRole("status");
+  await expect(text).toBeEmpty();
+  const lines = timing.chapters.flatMap((chapter) => chapter.lines);
+  expect(lines.filter((line) => line.onScreen)).toHaveLength(4);
+  await video.press("Space");
+  await expectPlayingFrom(video, 0);
+  for (const [i, line] of lines.entries()) {
+    if (!line.onScreen) continue;
+    expect(line.announcement).toBeTruthy();
+    await video.evaluate((v: HTMLVideoElement, at) => (v.currentTime = at + 0.2), line.at);
+    await expect(text).toHaveText(line.announcement!);
+    await video.evaluate((v: HTMLVideoElement, at) => (v.currentTime = at + 0.2), lines[i + 1].at);
+    await expect(text).toBeEmpty();
+  }
+});
+
 test("the whole player fits on a phone in landscape", async ({ page }) => {
   await page.goto("demo/");
   await page.evaluate(() => document.fonts.ready);

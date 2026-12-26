@@ -7,6 +7,7 @@ import styles from "./demo.module.css";
 import timing from "./timing.json";
 
 const film = `${base}/film/window-two.mp4`;
+const scenes = timing.chapters.flatMap((chapter) => chapter.lines);
 
 function clock(seconds: number) {
   return [Math.floor(seconds / 60), Math.floor(seconds % 60)]
@@ -17,6 +18,7 @@ function clock(seconds: number) {
 export default function Player() {
   const video = useRef<HTMLVideoElement>(null);
   const [current, setCurrent] = useState(0);
+  const [announcement, setAnnouncement] = useState("");
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -57,6 +59,10 @@ export default function Player() {
             }}
             onTimeUpdate={({ currentTarget }) => {
               const at = currentTarget.currentTime;
+              // Only the silent cards need text read aloud between spoken passages.
+              if (!currentTarget.seeking) {
+                setAnnouncement(scenes.findLast((scene) => scene.at <= at)?.announcement ?? "");
+              }
               setCurrent(
                 Math.max(
                   0,
@@ -73,6 +79,9 @@ export default function Player() {
               default
             />
           </video>
+          <span className="srOnly" role="status" aria-atomic="true">
+            {failed ? "" : announcement}
+          </span>
           {failed && (
             <p role="alert">Playback unavailable. Download the film or read the transcript.</p>
           )}

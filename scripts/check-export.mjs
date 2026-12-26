@@ -172,12 +172,18 @@ for (const [i, chapter] of chapters.entries()) {
   assert(Number.isFinite(chapter.at) && chapter.at < next, `Invalid chapter time ${i}`);
   assert(chapter.name.trim() && chapter.lines.length, `Empty chapter ${i}`);
   let previous = -1;
-  for (const { at, text, onScreen, description } of chapter.lines) {
+  for (const { at, text, onScreen, description, announcement } of chapter.lines) {
     assert(
       Number.isFinite(at) && at >= chapter.at && at > previous && at < next && text.trim(),
       `Invalid line: ${text}`,
     );
     assert(onScreen === undefined || onScreen === true, `Invalid on-screen marker at ${at}s`);
+    assert(
+      onScreen
+        ? typeof announcement === "string" && announcement.trim()
+        : announcement === undefined,
+      `Expected a screen reader announcement only for silent text at ${at}s`,
+    );
     assert(
       description === undefined ||
         (!onScreen && typeof description === "string" && description.trim()),
