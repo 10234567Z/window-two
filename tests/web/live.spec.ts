@@ -54,6 +54,40 @@ for (const [name, count, chain] of [
     await expect(page.getByRole("status")).toHaveText(`${count} of ${count} verified on ${chain}`);
     await expect(page.getByLabel("Verified", { exact: true })).toHaveCount(count);
   });
+
+  test(`checks ${name} balances before and after every event`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.goto("records/");
+    await page.getByRole("button", { name }).click();
+    const archive = page.getByRole("region", { name: "Historical balances" });
+    await archive.getByRole("button", { name: "Check balances" }).click();
+    await expect(archive.getByRole("alert").or(archive.getByText(/Balances matched/))).toBeVisible({
+      timeout: 150_000,
+    });
+    await expect(archive.getByRole("status")).toHaveText(
+      `Balances matched at all ${2 * count} blocks on ${chain}.`,
+    );
+    await expect(archive.locator("dd")).toHaveText(
+      count === 6
+        ? [
+            "0.999995 USDC",
+            "506,125.695245 USDC",
+            "0.000000 USDC",
+            "3,324,999.999999",
+            "3,507,797.347068 USDC",
+            "0.000000",
+          ]
+        : [
+            "0.000000000000000001 USDT",
+            "154.368929549284265586 USDT",
+            "0.000000000000000084 USDT",
+            "0.000000",
+          ],
+    );
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      320,
+    );
+  });
 }
 
 test("one encrypted reservation passes a real BSC testnet simulation", async ({ page }) => {

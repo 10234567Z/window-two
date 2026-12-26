@@ -8,6 +8,7 @@ import { records, verifyEvent, type FundEvent } from "@window-two/records";
 import { formatUnits6 } from "@window-two/ledger";
 import { compact, integer, utc } from "@/lib/human";
 import { Notice, Tabs } from "@/components/ui";
+import { Archive } from "./Archive";
 import styles from "./records.module.css";
 
 type Case = keyof typeof records;
@@ -197,6 +198,7 @@ function Record({ kind }: { kind: Case }) {
               ))}
             </ol>
           </div>
+          <Archive kind={kind} />
         </div>
       </section>
       <div className={styles.notes}>
@@ -204,16 +206,16 @@ function Record({ kind }: { kind: Case }) {
           <h3>{weekend ? "Why the figures differ" : "Why the last digits differ"}</h3>
           <p>
             {weekend
-              ? "Friday added 506,124.695250 USDC. One account already had 0.999995 USDC available, so the two withdrawals before Monday’s settlement total 506,125.695245 USDC. The rows show vault-level rounding."
-              : "The manager blended the prices for the two credits. It rounded the transfer down and the debit up. An earlier cash atom and those rounding rules left 84 atoms of USDT after collection."}
+              ? "Friday added 506,124.695250 USDC. One account already had 0.999995 USDC available. The two withdrawals took all 506,125.695245 USDC while both accounts still had shares pending."
+              : "The account started with one atom of USDT and kept 84 after collection. The available balance fell by one atom more than the transfer. The vault snapshots alone can’t tell us why. One atom is the last of 18 decimal places."}
           </p>
         </section>
         <section>
           <h3>What the check covers</h3>
           <p>
-            The verifier checks the original network, block, time, raw vault events and matching
-            token transfers on withdrawals. It doesn’t reconstruct earlier balances. These are
-            historical public records, independent of Window Two’s test fund.
+            The receipt check matches the network, block, time, vault events and withdrawal
+            transfers. The separate balance check reads snapshots from public archives. These
+            historical records are independent of Window Two’s test fund.
           </p>
           <a
             className="plainLink"

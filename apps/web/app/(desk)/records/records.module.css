@@ -144,6 +144,19 @@
   margin-inline: 1px 2px;
   border: 1px solid var(--stroke);
 }
+.archive {
+  display: grid;
+  gap: 18px;
+  border-top: 1px solid var(--stroke);
+  padding-top: 29px;
+}
+.archive p {
+  max-width: 61ch;
+  text-wrap: pretty;
+}
+.balances dd {
+  font-variant-numeric: tabular-nums;
+}
 .notes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -183,6 +196,14 @@
   }
 }
 @media (max-width: 765px) {
+  .balances > div {
+    gap: 5px;
+    flex-direction: column;
+  }
+  .balances dd {
+    max-width: 100%;
+    text-align: left;
+  }
   .head,
   .totals,
   .notes {
