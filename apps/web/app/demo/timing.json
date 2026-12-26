@@ -1,0 +1,119 @@
+{
+  "seconds": 177.375,
+  "chapters": [
+    {
+      "name": "Before Monday",
+      "at": 0.0,
+      "lines": [
+        {
+          "at": 0.0,
+          "text": "It’s Friday. Your supplier’s got a truck at the loading bay, and one question. Can you pay $10,000 before Monday?"
+        },
+        {
+          "at": 8.125,
+          "text": "Both wallets show 10,000. Both transactions went through. Now open the supplier receipts."
+        },
+        {
+          "at": 14.708,
+          "text": "10,000. And here? Zero. Two successful transactions. One shipment."
+        }
+      ]
+    },
+    {
+      "name": "The settlement gap",
+      "at": 21.667,
+      "lines": [
+        {
+          "at": 21.667,
+          "text": "This is Window Two. It lets a fund distributor pay investors as cash comes in, without publishing how much each person sold."
+        },
+        {
+          "at": 30.792,
+          "text": "That gap between payments is real. Look at these six receipts on Ethereum. On Friday, just over half a million in USDC became available. The next settlement came almost 73 hours later. Two accounts withdrew money in between."
+        },
+        {
+          "at": 47.083,
+          "text": "We took a tenth of those shares and payments and compressed the weekend into a test on BNB Smart Chain. Fictional investors. Test tokens."
+        }
+      ]
+    },
+    {
+      "name": "Four encrypted instructions",
+      "at": 56.792,
+      "lines": [
+        {
+          "at": 56.792,
+          "text": "Four wallets each submit an encrypted instruction. Even the investor sitting this one out sends an encrypted zero. That way, you can’t spot them just by counting submissions."
+        },
+        {
+          "at": 67.917,
+          "text": "With Zama, the contract adds and compares encrypted amounts. When one wallet dominates this group, it releases zero and returns the shares."
+        },
+        {
+          "at": 77.75,
+          "text": "These two orders qualify. Same public total. The holder and registrar can open this instruction. A separate wallet tried, and the read was denied."
+        }
+      ]
+    },
+    {
+      "name": "Friday’s installment",
+      "at": 88.25,
+      "lines": [
+        {
+          "at": 88.25,
+          "text": "On Friday, the fund buys back 48,000 shares. Follow the cash into the fund, through the contract, and into the confidential token. Each investor earns cash on the shares actually sold."
+        },
+        {
+          "at": 101.542,
+          "text": "Our buyer claims right away. Open all six decimals. Exactly 10,000 here. And here, one millionth short."
+        }
+      ]
+    },
+    {
+      "name": "The supplier check",
+      "at": 110.583,
+      "lines": [
+        {
+          "at": 110.583,
+          "text": "We shifted one millionth of a share between two investors. Window Two catches the shortfall. To test the supplier’s side, we sent that request directly to the token contract."
+        },
+        {
+          "at": 122.083,
+          "text": "As the supplier, I match the payer and amount to my unpaid invoice. I can see what you paid me. I can’t see what you sold."
+        },
+        {
+          "at": 130.875,
+          "text": "This one matches. Release the shipment. The other receipt says zero. That door stays shut."
+        }
+      ]
+    },
+    {
+      "name": "Monday, same order",
+      "at": 138.208,
+      "lines": [
+        {
+          "at": 138.208,
+          "text": "Monday. New price, same order. Our buyer gets another 69,000 and change. The second investor collects both payments together. Claim again? Zero."
+        },
+        {
+          "at": 149.333,
+          "text": "Both deposits match. All the shares in the order have settled. Every last unit of cash is accounted for."
+        }
+      ]
+    },
+    {
+      "name": "Public evidence",
+      "at": 157.125,
+      "lines": [
+        {
+          "at": 157.125,
+          "text": "You can verify both test payments yourself. The suppliers published these two receipts. Fund statements stay encrypted. Addresses and timing are public."
+        },
+        {
+          "at": 168.042,
+          "text": "When the fund allows it, why make Friday’s cash wait until Monday? Window Two. Your cash, as it clears."
+        }
+      ]
+    }
+  ]
+}
