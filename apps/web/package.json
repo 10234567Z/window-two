@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev --webpack",
     "build": "next build --webpack",
+    "postbuild": "node -e \"require('node:fs').copyFileSync('../../docs/licenses/THIRD_PARTY_NOTICES.txt','out/THIRD_PARTY_NOTICES.txt')\"",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
