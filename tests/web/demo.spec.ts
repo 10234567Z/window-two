@@ -1,11 +1,20 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import timing from "../../apps/web/app/demo/timing.json" with { type: "json" };
 import { expect, test } from "./fixtures";
 
 const film = `/window-two/film/window-two.mp4?v=${timing.sha256.video.slice(0, 12)}`;
 const captions = `/window-two/film/window-two.vtt?v=${timing.sha256.captions.slice(0, 12)}`;
 const poster = `/window-two/film/poster.webp?v=${timing.sha256.poster.slice(0, 12)}`;
+const cues = readFileSync(
+  new URL("../../apps/web/public/film/window-two.vtt", import.meta.url),
+  "utf8",
+)
+  .trim()
+  .split(/\r?\n\r?\n/)
+  .slice(1)
+  .map((block) => block.split(/\r?\n/).slice(1).join("\n"));
 
 async function expectDemoOnly(page: Page) {
   const main = page.getByRole("main");
@@ -46,9 +55,8 @@ async function expectPlayingFrom(video: Locator, at: number) {
 test("cold load presents a paused, captioned film with local media and links", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 640 });
   await page.goto("demo/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Selling fund shares to pay a Friday bill",
-  );
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("What can my supplier see?");
+  await expect(page.getByRole("main")).toContainText("without seeing my fund statement");
   const video = page.locator("video");
   await expect(video).toBeInViewport({ ratio: 1 });
   await expect(video).toHaveJSProperty("controls", true);
@@ -82,14 +90,15 @@ test("cold load presents a paused, captioned film with local media and links", a
   await expect(video).toHaveJSProperty("currentTime", 0);
   const english = video.locator('track[kind="captions"][srclang="en"]');
   await expect(english).toHaveAttribute("src", captions);
+  expect(cues).toHaveLength(67);
   await expect
     .poll(() =>
       english.evaluate(({ track }: HTMLTrackElement) => ({
         mode: track.mode,
-        cues: track.cues?.length,
+        text: Array.from(track.cues ?? [], (cue) => (cue as VTTCue).text),
       })),
     )
-    .toEqual({ mode: "showing", cues: 38 });
+    .toEqual({ mode: "showing", text: cues });
   await expect(page.getByRole("link", { name: "Back to product" })).toHaveAttribute(
     "href",
     "/window-two/",
@@ -162,20 +171,22 @@ test("chapter jumps play the matching English captions and track native seeks", 
   await page.goto("demo/");
   const video = page.locator("video");
   const chapters = page.getByRole("region", { name: "Chapters" }).getByRole("button");
-  expect(timing.chapters).toHaveLength(7);
-  await expect(chapters).toHaveCount(7);
+  expect(timing.chapters).toHaveLength(8);
+  await expect(chapters).toHaveCount(timing.chapters.length);
+  const privacy = timing.chapters.findIndex(({ name }) => name === "Who can read my order?");
+  expect(privacy).toBeGreaterThan(0);
   const english = video.locator('track[kind="captions"][srclang="en"]');
   // Leave time to observe even the shortest opening cue on slower runners.
   await video.evaluate((v: HTMLVideoElement) => {
     v.playbackRate = 0.5;
   });
-  for (const i of [3, 0, 1, 2, 4, 5, 6]) {
+  for (const i of new Set([privacy, ...timing.chapters.keys()])) {
     const chapter = timing.chapters[i];
     const button = chapters.nth(i);
     await expect(button).toHaveAccessibleName(
       `Play from ${new Date(chapter.at * 1000).toISOString().slice(14, 19)} ${chapter.name}`,
     );
-    if (i === 3) await button.press("Enter");
+    if (i === privacy) await button.press("Enter");
     else await button.click();
     await expectPlayingFrom(video, chapter.at);
     await expect
@@ -196,9 +207,9 @@ test("chapter jumps play the matching English captions and track native seeks", 
   await video.evaluate((v: HTMLVideoElement, at) => {
     v.pause();
     v.currentTime = at;
-  }, timing.chapters[5].at + 0.25);
-  await expect(chapters.nth(5)).toHaveAttribute("aria-current", "step");
-  await expect(chapters.nth(6)).not.toHaveAttribute("aria-current", "step");
+  }, timing.chapters[privacy].at + 0.25);
+  await expect(chapters.nth(privacy)).toHaveAttribute("aria-current", "step");
+  await expect(chapters.last()).not.toHaveAttribute("aria-current", "step");
 });
 
 test("the whole player fits on a phone in landscape", async ({ page }) => {

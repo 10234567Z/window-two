@@ -37,7 +37,7 @@ Before building, check that `apps/web/public/film/` contains the actual
 `window-two.mp4`, `poster.webp` and `window-two.vtt`. The build needs these files
 alongside the [chapter times and media checksums](../apps/web/app/demo/timing.json).
 The player shows English captions by default. The downloaded MP4 includes the same
-captions as a selectable English subtitle track and has seven embedded chapters.
+captions as a selectable English subtitle track and has eight embedded chapters.
 
 ```sh
 npm run build:pages

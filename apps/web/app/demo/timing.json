@@ -1,38 +1,42 @@
 {
-  "seconds": 105.467,
+  "seconds": 178.1,
   "chapters": [
     {
-      "name": "A bill due Friday",
+      "name": "Would you ship?",
       "at": 0.0
     },
     {
-      "name": "Selling shares together",
-      "at": 22.7
+      "name": "A bill due on Friday",
+      "at": 23.567
     },
     {
-      "name": "Friday: claim 10,000",
-      "at": 33.933
+      "name": "Who can read my order?",
+      "at": 43.2
     },
     {
-      "name": "Friday: pay the supplier",
-      "at": 45.5
+      "name": "One wallet holds 98%",
+      "at": 66.667
     },
     {
-      "name": "Monday: collect the rest",
-      "at": 58.8
+      "name": "Claim and pay on Friday",
+      "at": 94.0
     },
     {
-      "name": "A different buyer is short",
-      "at": 67.767
+      "name": "My Monday payout",
+      "at": 113.267
+    },
+    {
+      "name": "One millionth short",
+      "at": 120.4
     },
     {
       "name": "Check both receipts",
-      "at": 99.4
+      "at": 160.9
     }
   ],
   "sha256": {
-    "video": "31edfc748d7f75b71e4e71419d9314e655e649392cf764f9cdfd3d5467f182be",
-    "captions": "3b3956d4f75a5065a5867976edbf92213082a4eaaa3505af3ca5d14580e8a016",
-    "poster": "9e679d0f43bf78c1b05d2a9021140eebc0cf9420cabc6ad3d3abd7696c07fc88"
+    "video": "2083ceb0429d74eaf1e357e81d9ba34e14e238af316a6b0b0c927203b0affbce",
+    "captions": "ddcfcead279901edba93cf89884ce7638db9cf181f271f6c10af38418d152ba6",
+    "poster": "862b8623ed3142f5e1587c8eff34578d7fa9096485d1fed0bb9a9e87c3eaf85f"
   }
 }
