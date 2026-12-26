@@ -138,6 +138,25 @@ test("a mined revert cannot be treated as a successful or unsent step", async (t
   assert.equal(state.sends, 1);
 });
 
+test("a lagging height gets one read retry for the identical receipt without a new send", async (t) => {
+  const { state, run, signer } = setup(t);
+  let reads = 0;
+  signer.client.getBlockNumber = async () => (reads++ ? 13n : 10n);
+  await run();
+  assert.equal(reads, 2);
+  assert.equal(state.sends, 1);
+  signer.client.getBlockNumber = async () => 10n;
+  await assert.rejects(run(), /confirmation height/);
+  assert.equal(state.sends, 1);
+  const wait = signer.client.waitForTransactionReceipt;
+  signer.client.waitForTransactionReceipt = async (args) => ({
+    ...(await wait(args)),
+    blockHash: args.confirmations === 4 ? toHex(999, { size: 32 }) : toHex(123, { size: 32 }),
+  });
+  await assert.rejects(run(), /confirmation height/);
+  assert.equal(state.sends, 1);
+});
+
 test("apply fee, balance and gas-funding limits before any signature", () => {
   const p = 100_000_000n;
   assert.equal(budget(21_000n, p, 36_250n * p + 100n, 100n), 36_250n);

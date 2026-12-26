@@ -56,7 +56,7 @@ async function confirm(client: PublicClient, entry: Entry) {
     confirmations: 2,
     timeout: 100_000,
   });
-  const [tx, block, head] = await Promise.all([
+  const [tx, block, observed] = await Promise.all([
     client.getTransaction({ hash }),
     client.getBlock({ blockNumber: receipt.blockNumber }),
     client.getBlockNumber({ cacheTime: 0 }),
@@ -72,7 +72,6 @@ async function confirm(client: PublicClient, entry: Entry) {
     !isAddressEqual(tx.from, entry.from) ||
     !isAddressEqual(receipt.from, entry.from) ||
     (entry.to === null ? tx.to !== null : !tx.to || !isAddressEqual(tx.to, entry.to)) ||
-    head <= receipt.blockNumber ||
     block.number !== receipt.blockNumber ||
     block.hash !== receipt.blockHash ||
     tx.blockHash !== receipt.blockHash ||
@@ -81,6 +80,24 @@ async function confirm(client: PublicClient, entry: Entry) {
     block.transactions[receipt.transactionIndex] !== hash
   )
     throw Error(`Review transaction ${hash} before continuing.`);
+  // Load-balanced RPCs can answer the height query from a slightly older node.
+  // Wait for more confirmations on the same hash. Never resubmit a transaction.
+  if (observed <= receipt.blockNumber) {
+    const later = await client.waitForTransactionReceipt({
+      hash,
+      confirmations: 4,
+      timeout: 50_000,
+    });
+    if (
+      later.status !== "success" ||
+      later.transactionHash !== hash ||
+      later.blockHash !== receipt.blockHash ||
+      later.blockNumber !== receipt.blockNumber ||
+      later.transactionIndex !== receipt.transactionIndex ||
+      (await client.getBlockNumber({ cacheTime: 0 })) <= receipt.blockNumber
+    )
+      throw Error(`Recheck the confirmation height for ${hash} before continuing.`);
+  }
   return receipt;
 }
 
