@@ -29,11 +29,25 @@ export default function Player({ poster }: { poster: string }) {
     setPlayback(player.error ? "failed" : "ready");
     const track = player.querySelector("track");
     if (!track) return;
+    // WebKit can leave both the default WebVTT and the MP4 subtitles off.
+    // Check once, after the browser has discovered the embedded tracks.
+    const selectCaptions = () => {
+      if (track.readyState !== HTMLTrackElement.NONE) return;
+      const selected = Array.from(player.textTracks).some(
+        (t) => (t.kind === "captions" || t.kind === "subtitles") && t.mode !== "disabled",
+      );
+      if (!selected) track.track.mode = "showing";
+    };
+    if (player.readyState >= HTMLMediaElement.HAVE_METADATA) selectCaptions();
+    else player.addEventListener("loadedmetadata", selectCaptions, { once: true });
     // Track errors don't bubble to the video element.
     const onError = () => setCaptionError(true);
     track.addEventListener("error", onError);
     if (track.readyState === HTMLTrackElement.ERROR) onError();
-    return () => track.removeEventListener("error", onError);
+    return () => {
+      player.removeEventListener("loadedmetadata", selectCaptions);
+      track.removeEventListener("error", onError);
+    };
   }, []);
 
   function playFrom(at: number) {
@@ -90,6 +104,9 @@ export default function Player({ poster }: { poster: string }) {
               Download MP4 <Download size={15} aria-hidden="true" />
             </a>
           </div>
+          <noscript>
+            <small>The MP4 includes English subtitles and chapters.</small>
+          </noscript>
         </div>
         <section className={styles.chapters} aria-labelledby="chapters">
           <h2 className="label" id="chapters">

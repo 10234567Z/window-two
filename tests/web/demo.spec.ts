@@ -104,6 +104,7 @@ test("cold load presents a paused, captioned film with local media and links", a
     "/window-two/",
   );
   await expectDemoOnly(page);
+  await expect(page.locator("main noscript")).not.toBeVisible();
   await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
   const scan = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(scan.violations).toEqual([]);
@@ -114,12 +115,48 @@ test("cold load presents a paused, captioned film with local media and links", a
   await expect(video).toHaveJSProperty("paused", true);
 });
 
+test("captions recover from an ignored default and stay off after a manual change", async ({
+  page,
+}) => {
+  // Simulate WebKit leaving the external English track unselected before hydration.
+  await page.route("**/window-two/demo/", async (route) => {
+    const response = await route.fetch();
+    const html = await response.text();
+    const body = html.replace(/<track\b[^>]*>/gi, (tag) =>
+      tag.includes(`src="${captions}"`) ? tag.replace(/\sdefault(?:="")?/, "") : tag,
+    );
+    await route.fulfill({ response, body });
+  });
+  await page.goto("demo/");
+  const video = page.locator("video");
+  const english = video.locator('track[kind="captions"][srclang="en"]');
+  await expect(english).toHaveJSProperty("default", false);
+  await expect
+    .poll(() =>
+      english.evaluate(({ track }: HTMLTrackElement) => ({
+        mode: track.mode,
+        count: track.cues?.length,
+      })),
+    )
+    .toEqual({ mode: "showing", count: cues.length });
+
+  await english.evaluate(({ track }: HTMLTrackElement) => {
+    track.mode = "disabled";
+  });
+  await page.getByRole("region", { name: "Chapters" }).getByRole("button").nth(2).click();
+  await expectPlayingFrom(video, timing.chapters[2].at);
+  expect(await english.evaluate(({ track }: HTMLTrackElement) => track.mode)).toBe("disabled");
+});
+
 test.describe("static demo", () => {
   test.use({ javaScriptEnabled: false });
 
   test("the native player, captions and links work without scripts", async ({ page }) => {
     await page.goto("demo/");
     await expectDemoOnly(page);
+    const hint = page.locator("main noscript small");
+    await expect(hint).toBeVisible();
+    await expect(hint).toHaveText("The MP4 includes English subtitles and chapters.");
     await expect(page.locator("main button:disabled")).toHaveCount(timing.chapters.length);
     const video = page.locator("video");
     await expect(video).toHaveAttribute("src", film);

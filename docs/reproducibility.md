@@ -36,8 +36,10 @@ downloads and verifies native solc. Elsewhere set `SOLC` to the matching executa
 Before building, check that `apps/web/public/film/` contains the actual
 `window-two.mp4`, `poster.webp` and `window-two.vtt`. The build needs these files
 alongside the [chapter times and media checksums](../apps/web/app/demo/timing.json).
-The player shows English captions by default. The downloaded MP4 includes the same
-captions as a selectable English subtitle track and has eight embedded chapters.
+The player starts with English captions. Turn them off in the video controls and
+jump to another chapter to check that they stay off. With scripts disabled, the
+browser handles track selection. The downloadable MP4 includes the same English
+subtitles and eight embedded chapters.
 
 ```sh
 npm run build:pages
