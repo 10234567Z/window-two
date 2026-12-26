@@ -17,6 +17,8 @@
     "test:web": "playwright test",
     "test:web:live": "WEB_LIVE=1 playwright test live.spec.ts",
     "build:pages": "NEXT_PUBLIC_BASE_PATH=/window-two npm run build",
+    "pretestnet": "npm run compile",
+    "testnet": "tsx packages/operator/src/cli.ts",
     "predev": "npm run compile",
     "prebuild": "npm run compile",
     "pretypecheck": "npm run compile",
