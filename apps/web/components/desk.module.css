@@ -29,7 +29,7 @@
 }
 .links {
   align-self: stretch;
-  gap: clamp(19px, 2.6vw, 37px);
+  gap: clamp(17px, 2.1vw, 32px);
 }
 .links a {
   position: relative;
@@ -155,12 +155,12 @@
   font-size: 14px;
   color: var(--clay);
 }
-@media (max-width: 1090px) {
+@media (max-width: 1140px) {
   .chain {
     display: none;
   }
 }
-@media (max-width: 905px) {
+@media (max-width: 960px) {
   .bar {
     min-height: 76px;
     gap: 10px;

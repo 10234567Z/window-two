@@ -1,5 +1,24 @@
 import { expect, test } from "./fixtures";
 
+test("mobile menu moves focus and closes on Escape or when focus leaves", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("orders/");
+  const trigger = page.locator("[aria-controls=nav]");
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  await trigger.click();
+  await expect(nav.getByRole("link").first()).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(nav.getByRole("link", { name: "Orders" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(nav).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(nav.getByRole("link").first()).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(nav).toBeHidden();
+  await expect(page.getByRole("link", { name: "Window Two home" })).toBeFocused();
+});
+
 for (const mobile of [false, true]) {
   test(`${mobile ? "mobile" : "desktop"} navigation stays under the project path`, async ({
     page,
@@ -12,6 +31,7 @@ for (const mobile of [false, true]) {
       ["Orders", "orders/"],
       ["Payments", "payments/"],
       ["Fund records", "records/"],
+      ["Evidence", "evidence/"],
       ["Privacy", "privacy/"],
       ["Overview", "./"],
     ]) {

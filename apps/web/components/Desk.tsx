@@ -33,6 +33,7 @@ const routes = [
   ["/orders/", "Orders"],
   ["/payments/", "Payments"],
   ["/records/", "Fund records"],
+  ["/evidence/", "Evidence"],
   ["/privacy/", "Privacy"],
 ] as const;
 
@@ -220,6 +221,8 @@ export function Desk({ children }: { children: ReactNode }) {
   const [account, setAccount] = useState<Wallet | null>(null);
   const [modal, setModal] = useState(false);
   const [nav, setNav] = useState(false);
+  const menu = useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
   const [changed, setChanged] = useState(false);
   const path = (usePathname() || "/").replace(/\/?$/, "/");
   const openWallet = useCallback(() => {
@@ -235,6 +238,38 @@ export function Desk({ children }: { children: ReactNode }) {
   useEffect(() => {
     setNav(false);
   }, [path]);
+  useEffect(() => {
+    if (!nav) return;
+    const desktop = window.matchMedia("(min-width: 961px)");
+    const close = () => setNav(false);
+    function leave(event: Event) {
+      const target = event.target;
+      if (
+        target instanceof Node &&
+        !menu.current?.contains(target) &&
+        !toggle.current?.contains(target)
+      )
+        close();
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close();
+        toggle.current?.focus();
+      }
+    }
+    menu.current?.querySelector("a")?.focus();
+    document.addEventListener("keydown", escape);
+    document.addEventListener("focusin", leave);
+    document.addEventListener("pointerdown", leave);
+    desktop.addEventListener("change", close);
+    return () => {
+      document.removeEventListener("keydown", escape);
+      document.removeEventListener("focusin", leave);
+      document.removeEventListener("pointerdown", leave);
+      desktop.removeEventListener("change", close);
+    };
+  }, [nav]);
   useEffect(() => {
     if (!account) return;
     const provider = account.provider;
@@ -286,6 +321,7 @@ export function Desk({ children }: { children: ReactNode }) {
             </Link>
             <nav
               id="nav"
+              ref={menu}
               className={`${styles.links} ${nav ? styles.open : ""}`}
               aria-label="Main navigation"
             >
@@ -322,6 +358,7 @@ export function Desk({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 className={`${styles.menu} iconButton`}
+                ref={toggle}
                 aria-controls="nav"
                 aria-label={nav ? "Close menu" : "Open menu"}
                 aria-expanded={nav}

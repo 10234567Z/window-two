@@ -22,9 +22,9 @@ const tools = [
   {
     Icon: KeyRound,
     label: "No wallet needed",
-    name: "Test encryption",
-    href: "/privacy/",
-    text: "Encrypt an instruction here and check its proof against BSC testnet.",
+    name: "Verify test orders",
+    href: "/evidence/",
+    text: "Trace two supplier payments on BSC testnet and test who can open a statement.",
   },
 ] as const;
 
@@ -40,8 +40,8 @@ export default function Overview() {
             <em>as it clears.</em>
           </h1>
           <p>
-            Claim your share of each payment while the rest stays invested. The group total is
-            public. Your statement stays between you and the registrar.
+            Claim your share of each fund payment. Unsold shares stay in the same order. You and the
+            registrar can read your private statement.
           </p>
           <div className={styles.cta}>
             <Link href="/orders/" className="button">

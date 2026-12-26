@@ -83,13 +83,13 @@ export function Orders() {
               sign.
             </div>
           </form>
-          <Link href="/privacy/" className="panel spread">
+          <Link href="/evidence/" className="panel spread">
             <div>
               <h3>Don’t have an order yet?</h3>
-              <p className="small subtle">Test the encrypted intake on BSC without a wallet.</p>
+              <p className="small subtle">Check a settled test order without a wallet.</p>
             </div>
             <span className="plainLink">
-              Test encryption <ArrowRight size={16} />
+              See evidence <ArrowRight size={16} />
             </span>
           </Link>
         </div>
@@ -99,7 +99,7 @@ export function Orders() {
           {[
             [
               "Reserve once",
-              "Your wallet encrypts how many shares you want to sell. Everyone in the group submits one instruction.",
+              "Your browser encrypts how many shares you want to sell. Everyone in the group submits one instruction.",
             ],
             [
               "Wait for the fund",
