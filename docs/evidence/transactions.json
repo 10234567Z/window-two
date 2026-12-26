@@ -1,0 +1,515 @@
+[
+  {
+    "book": "main",
+    "step": "create",
+    "hash": "0xcd7c88defdb583ea6d5f5cc2ee957df56656333daec2be8ae8227e9390bcdb3c",
+    "block": 150690280,
+    "at": "2026-12-26T07:53:44.000Z",
+    "gas": 3985261,
+    "priceWei": 100000000
+  },
+  {
+    "book": "main",
+    "step": "reserve-1",
+    "hash": "0x473d4505e4fb818be9ffec54b98a5fa238557df67144fca752aa8c5c104ae959",
+    "block": 150690603,
+    "at": "2026-12-26T07:56:10.000Z",
+    "gas": 697333,
+    "priceWei": 100000000
+  },
+  {
+    "book": "main",
+    "step": "reserve-2",
+    "hash": "0x8c07855f0db5762124c6d846698228dcd57749abb8e63ed99f2b2e5f5793d566",
+    "block": 150690944,
+    "at": "2026-12-26T07:58:43.000Z",
+    "gas": 697321,
+    "priceWei": 100000000
+  },
+  {
+    "book": "main",
+    "step": "reserve-3",
+    "hash": "0x513158ab6593871964177415282466fc65221109b7e09f0db6d4d8348a74023e",
+    "block": 150690989,
+    "at": "2026-12-26T07:59:04.000Z",
+    "gas": 697297,
+    "priceWei": 100000000
+  },
+  {
+    "book": "main",
+    "step": "reserve-4",
+    "hash": "0xa9679e7fbf9f523cd3bac2707672da0e717dac2b1f936a8bd62433ddd8bb1910",
+    "block": 150691033,
+    "at": "2026-12-26T07:59:24.000Z",
+    "gas": 697321,
+    "priceWei": 100000000
+  },
+  {
+    "book": "main",
+    "step": "seal",
+    "hash": "0x724c2ba0126b5c26bcf7c249850ed6a3f692bb1582ac9495726b671f619d639a",
+    "block": 150691041,
+    "at": "2026-12-26T07:59:27.000Z",
+    "gas": 556534,
+    "priceWei": 100000000
+  },
+  {
+    "book": "main",
+    "step": "dispatch",
+    "hash": "0x8a5a310baff33fa590ba691e59735ccc74bd7cd6ed1e53c06372a32a4fa6a914",
+    "block": 150691448,
+    "at": "2026-12-26T08:02:31.000Z",
+    "gas": 404101,
+    "priceWei": 100000000
+  },
+  {
+    "book": "main",
+    "step": "friday-mint",
+    "hash": "0x68f7721ff9c5a4d7cef80b6c70bea5eff75f4d39f6e6ad62a72b66b0de9a8900",
+    "block": 150691649,
+    "at": "2026-12-26T08:04:01.000Z",
+    "gas": 52599,
+    "priceWei": 100000000
+  },
+  {
+    "book": "main",
+    "step": "friday-approve",
+    "hash": "0x0bfb5bc462b164f4171a34540139eb5040cc1b36a34a47312320e5217fe1254c",
+    "block": 150691662,
+    "at": "2026-12-26T08:04:07.000Z",
+    "gas": 46916,
+    "priceWei": 100000000
+  },
+  {
+    "book": "main",
+    "step": "friday-fund",
+    "hash": "0x6ed29ab6b37c65f81bbb4edbf02cb16b954d232a37150ad4ec3cdaa4795df007",
+    "block": 150691675,
+    "at": "2026-12-26T08:04:13.000Z",
+    "gas": 543869,
+    "priceWei": 100000000
+  },
+  {
+    "book": "main",
+    "step": "friday-shares",
+    "hash": "0x0ae031b581732ba518af4f354028a48a678100469ada4ed1b2ba96bf4148bb71",
+    "block": 150691687,
+    "at": "2026-12-26T08:04:19.000Z",
+    "gas": 1467487,
+    "priceWei": 100000000
+  },
+  {
+    "book": "main",
+    "step": "friday-cash",
+    "hash": "0xd27ac02322e079bc7616199857b44b507ce2a839c171f76efe574d0c383b7ad8",
+    "block": 150691701,
+    "at": "2026-12-26T08:04:25.000Z",
+    "gas": 1108370,
+    "priceWei": 100000000
+  },
+  {
+    "book": "main",
+    "step": "friday-claim",
+    "hash": "0xa59448ec394b3173c94392e02508da656459332eb0d558b2ed21480e8a82b4b9",
+    "block": 150691990,
+    "at": "2026-12-26T08:06:35.000Z",
+    "gas": 654323,
+    "priceWei": 100000000
+  },
+  {
+    "book": "main",
+    "step": "payment",
+    "hash": "0x10194ea5c7c291a134a19580f4ae1712ce3a02db808ade7999997369282f8a65",
+    "block": 150692312,
+    "at": "2026-12-26T08:09:00.000Z",
+    "gas": 581902,
+    "priceWei": 100000000
+  },
+  {
+    "book": "main",
+    "step": "monday-mint",
+    "hash": "0x05276aeb8c036be4719280bcc89a9349904d4c25e5ad3816e03c9d33c269f067",
+    "block": 150694596,
+    "at": "2026-12-26T08:26:09.000Z",
+    "gas": 52599,
+    "priceWei": 100000000
+  },
+  {
+    "book": "main",
+    "step": "monday-approve",
+    "hash": "0x76ac5a743fdb1151b11d9bd3a60e76aeaf22ed16219da0075b1278ec558ceedd",
+    "block": 150694609,
+    "at": "2026-12-26T08:26:15.000Z",
+    "gas": 46916,
+    "priceWei": 100000000
+  },
+  {
+    "book": "main",
+    "step": "monday-fund",
+    "hash": "0x1b22b8026e3637bcd737909018bced74c9b70454691e30f00cea08e7e30f8a98",
+    "block": 150694622,
+    "at": "2026-12-26T08:26:20.000Z",
+    "gas": 518196,
+    "priceWei": 100000000
+  },
+  {
+    "book": "main",
+    "step": "monday-shares",
+    "hash": "0x0afe2a4ba1fc92dc5f70fcff62900a6f029e1c6fea0753c12ea2c4251b96bcee",
+    "block": 150694635,
+    "at": "2026-12-26T08:26:26.000Z",
+    "gas": 1399087,
+    "priceWei": 100000000
+  },
+  {
+    "book": "main",
+    "step": "monday-cash",
+    "hash": "0x4cea8dab79d4569d013418f574f9a90f9defe49697bc0f25b460d14739d6fbf8",
+    "block": 150694647,
+    "at": "2026-12-26T08:26:32.000Z",
+    "gas": 1108360,
+    "priceWei": 100000000
+  },
+  {
+    "book": "main",
+    "step": "monday-claim",
+    "hash": "0x770755dba220721187f6a707a5628f6306b671d247b2606b821cbacf153938d4",
+    "block": 150695215,
+    "at": "2026-12-26T08:30:47.000Z",
+    "gas": 628922,
+    "priceWei": 100000000
+  },
+  {
+    "book": "main",
+    "step": "repeat-claim",
+    "hash": "0xe532e0cab418727795102469ac657eed5ae28e66c476d0ebf6914e5657e5bda0",
+    "block": 150695253,
+    "at": "2026-12-26T08:31:05.000Z",
+    "gas": 628922,
+    "priceWei": 100000000
+  },
+  {
+    "book": "main",
+    "step": "combined-2",
+    "hash": "0xa1e5189e5862c82f3790efebdbc08bfb130d02f5a376e5b9c67a170befc5a532",
+    "block": 150695301,
+    "at": "2026-12-26T08:31:26.000Z",
+    "gas": 654323,
+    "priceWei": 100000000
+  },
+  {
+    "book": "main",
+    "step": "combined-3",
+    "hash": "0xeced9cb512c2a544f9f6592c6e5b2b9c8a3faf25a0bb2cce94cb1e623151fc0f",
+    "block": 150695347,
+    "at": "2026-12-26T08:31:47.000Z",
+    "gas": 654323,
+    "priceWei": 100000000
+  },
+  {
+    "book": "main",
+    "step": "publish-request",
+    "hash": "0x6d71bb1e2810aa3a3c648f8d046c71da9880e9b1fec874bfa8c947683f0caf1b",
+    "block": 150696112,
+    "at": "2026-12-26T08:37:31.000Z",
+    "gas": 75428,
+    "priceWei": 100000000
+  },
+  {
+    "book": "main",
+    "step": "publish-proof",
+    "hash": "0x1541f5ba8d775a13e58352379eb57838c63a655f34e32aa4cd67fd637d73ed85",
+    "block": 150696128,
+    "at": "2026-12-26T08:37:39.000Z",
+    "gas": 367878,
+    "priceWei": 100000000
+  },
+  {
+    "book": "control",
+    "step": "create",
+    "hash": "0xcc52b0dbcb3aefed94b055a763b7e41865ec5517cd4cd15630de81a2aff9fc09",
+    "block": 150692472,
+    "at": "2026-12-26T08:10:12.000Z",
+    "gas": 3985261,
+    "priceWei": 100000000
+  },
+  {
+    "book": "control",
+    "step": "reserve-1",
+    "hash": "0xa2686ee58e57e998b0b12ed86fc002c2dcbbb2959d59dd6bba22d1b371def907",
+    "block": 150692544,
+    "at": "2026-12-26T08:10:45.000Z",
+    "gas": 697321,
+    "priceWei": 100000000
+  },
+  {
+    "book": "control",
+    "step": "reserve-2",
+    "hash": "0xf32e813d11fb08470a37873c9995ea1e4728c9d95a8614753238469129acae43",
+    "block": 150692596,
+    "at": "2026-12-26T08:11:08.000Z",
+    "gas": 697333,
+    "priceWei": 100000000
+  },
+  {
+    "book": "control",
+    "step": "reserve-3",
+    "hash": "0x18ffa89777cbe6359ff3f57259f6e1455fa6a73fa576ada345e25031e721c47d",
+    "block": 150692649,
+    "at": "2026-12-26T08:11:32.000Z",
+    "gas": 697333,
+    "priceWei": 100000000
+  },
+  {
+    "book": "control",
+    "step": "reserve-4",
+    "hash": "0x10956fecc04ac53ce743f2052aa2eaf12237a81e47eb72ca6d2f1d7883d3b530",
+    "block": 150692703,
+    "at": "2026-12-26T08:11:56.000Z",
+    "gas": 697333,
+    "priceWei": 100000000
+  },
+  {
+    "book": "control",
+    "step": "seal",
+    "hash": "0x8c8e097c79d8010859ac05c4e08e53dde36d5c09f816596071048eab97c613dd",
+    "block": 150692716,
+    "at": "2026-12-26T08:12:02.000Z",
+    "gas": 556534,
+    "priceWei": 100000000
+  },
+  {
+    "book": "control",
+    "step": "dispatch",
+    "hash": "0x176ba4cfa6298b497324df107443ecbf51930b9178a3eb162f945111bb90194d",
+    "block": 150692749,
+    "at": "2026-12-26T08:12:17.000Z",
+    "gas": 404089,
+    "priceWei": 100000000
+  },
+  {
+    "book": "control",
+    "step": "friday-mint",
+    "hash": "0x59aecfd1260fa66af758f1434cec5d1b8f99d2bc65dddcbf1ae8c88157fdda34",
+    "block": 150693120,
+    "at": "2026-12-26T08:15:04.000Z",
+    "gas": 52599,
+    "priceWei": 100000000
+  },
+  {
+    "book": "control",
+    "step": "friday-approve",
+    "hash": "0xc5a93c7bda6410e465f6fd27c656a2731715a9a2bc05e5c1c70bf92ff9513115",
+    "block": 150693134,
+    "at": "2026-12-26T08:15:10.000Z",
+    "gas": 46916,
+    "priceWei": 100000000
+  },
+  {
+    "book": "control",
+    "step": "friday-fund",
+    "hash": "0xd63a88c6020f724435ed55201f7183d6ed47d8e8a8f6ad42225c3b0e80260e90",
+    "block": 150693148,
+    "at": "2026-12-26T08:15:16.000Z",
+    "gas": 543869,
+    "priceWei": 100000000
+  },
+  {
+    "book": "control",
+    "step": "friday-shares",
+    "hash": "0x2e84529cce192b6eaa6548bbb5ba860f3136bcf4a5e7eccbf16f46c2afb7d9c5",
+    "block": 150693161,
+    "at": "2026-12-26T08:15:22.000Z",
+    "gas": 1467487,
+    "priceWei": 100000000
+  },
+  {
+    "book": "control",
+    "step": "friday-cash",
+    "hash": "0xdf0c4feb2ab4d72722a69a9ad347514043f85a3e692d3d06ef4aebac7c999caa",
+    "block": 150693173,
+    "at": "2026-12-26T08:15:28.000Z",
+    "gas": 1108370,
+    "priceWei": 100000000
+  },
+  {
+    "book": "control",
+    "step": "friday-claim",
+    "hash": "0xfc0968d5632c579fd61f9aa38cb5c06177f2e8d894c717760ae5b8a8dfc7b8bb",
+    "block": 150693533,
+    "at": "2026-12-26T08:18:10.000Z",
+    "gas": 654323,
+    "priceWei": 100000000
+  },
+  {
+    "book": "control",
+    "step": "payment",
+    "hash": "0x0c33a1627cc29101d67e544d40e0fd00c1a0d3553f74937279ea59b50238f979",
+    "block": 150693868,
+    "at": "2026-12-26T08:20:41.000Z",
+    "gas": 581902,
+    "priceWei": 100000000
+  },
+  {
+    "book": "control",
+    "step": "monday-mint",
+    "hash": "0x58205cdd9e0edcf935301d5cf75afca96cff103b2be62a27eadcdc8a90607ed1",
+    "block": 150694925,
+    "at": "2026-12-26T08:28:37.000Z",
+    "gas": 52599,
+    "priceWei": 100000000
+  },
+  {
+    "book": "control",
+    "step": "monday-approve",
+    "hash": "0x4f7b8abe34b400bb9530762be67fc42f715cbc09fc375f866e9dd8f98ff9b478",
+    "block": 150694939,
+    "at": "2026-12-26T08:28:43.000Z",
+    "gas": 46916,
+    "priceWei": 100000000
+  },
+  {
+    "book": "control",
+    "step": "monday-fund",
+    "hash": "0x109eba903c0fab1ca433b974d890bebf420c43d0e0541ea784e44a2cbe5379db",
+    "block": 150694952,
+    "at": "2026-12-26T08:28:49.000Z",
+    "gas": 518192,
+    "priceWei": 100000000
+  },
+  {
+    "book": "control",
+    "step": "monday-shares",
+    "hash": "0xe9c7c69aa7e9fb3498650177db70ad78c50f89569cf6f08204a6b8e2edb91ee8",
+    "block": 150694966,
+    "at": "2026-12-26T08:28:55.000Z",
+    "gas": 1399087,
+    "priceWei": 100000000
+  },
+  {
+    "book": "control",
+    "step": "monday-cash",
+    "hash": "0xc7401d8e83a8352c6f65804645225f65726b3b953b71c3454fa6f45513095114",
+    "block": 150694978,
+    "at": "2026-12-26T08:29:01.000Z",
+    "gas": 1108360,
+    "priceWei": 100000000
+  },
+  {
+    "book": "control",
+    "step": "monday-claim",
+    "hash": "0x34f0357e3c2504abd97880b33a5f720601674e12bbe0457349c8a149d50216a2",
+    "block": 150695652,
+    "at": "2026-12-26T08:34:04.000Z",
+    "gas": 628922,
+    "priceWei": 100000000
+  },
+  {
+    "book": "control",
+    "step": "repeat-claim",
+    "hash": "0x6bb3a3e904bd9ffe334ba65bda0c4de4148327977a2c7ca49032825c437b6c77",
+    "block": 150695685,
+    "at": "2026-12-26T08:34:19.000Z",
+    "gas": 628922,
+    "priceWei": 100000000
+  },
+  {
+    "book": "control",
+    "step": "combined-2",
+    "hash": "0x5b25c34ffb0c35370e5e67109074f7f1900b482521dde9de7e1b27b185feb499",
+    "block": 150695728,
+    "at": "2026-12-26T08:34:39.000Z",
+    "gas": 654323,
+    "priceWei": 100000000
+  },
+  {
+    "book": "control",
+    "step": "combined-3",
+    "hash": "0xedbe707e47fc581ea96382f18bb38f4ecaef6ea34dae0f56ff5ac32aad176bd6",
+    "block": 150695772,
+    "at": "2026-12-26T08:34:58.000Z",
+    "gas": 654323,
+    "priceWei": 100000000
+  },
+  {
+    "book": "control",
+    "step": "publish-request",
+    "hash": "0xf016f21e4d3bd289b7e9aa3da91cfd2ae13fa7eb0a00d12ce1ad6952eafad1fe",
+    "block": 150696322,
+    "at": "2026-12-26T08:39:06.000Z",
+    "gas": 75428,
+    "priceWei": 100000000
+  },
+  {
+    "book": "control",
+    "step": "publish-proof",
+    "hash": "0xa90a84899d50044b118e0d2059b014dd754c0e5d4c64d5fbb7623b421383897f",
+    "block": 150696338,
+    "at": "2026-12-26T08:39:13.000Z",
+    "gas": 367806,
+    "priceWei": 100000000
+  },
+  {
+    "book": "concentrated",
+    "step": "create",
+    "hash": "0x3bc30a3702a27c385cc70696e990a790333a6b35fb03580afab3770b6815aef6",
+    "block": 150694170,
+    "at": "2026-12-26T08:22:57.000Z",
+    "gas": 3985261,
+    "priceWei": 100000000
+  },
+  {
+    "book": "concentrated",
+    "step": "reserve-1",
+    "hash": "0x3f160732a7b54c94759bdf00cc56751e1210afb15369f9193f37c3bce620289f",
+    "block": 150694234,
+    "at": "2026-12-26T08:23:26.000Z",
+    "gas": 697297,
+    "priceWei": 100000000
+  },
+  {
+    "book": "concentrated",
+    "step": "reserve-2",
+    "hash": "0x9be8333e2f8bbbc2ed6485edaeca871a32972b7ec58efd9902c662e4527a17cf",
+    "block": 150694286,
+    "at": "2026-12-26T08:23:49.000Z",
+    "gas": 697333,
+    "priceWei": 100000000
+  },
+  {
+    "book": "concentrated",
+    "step": "reserve-3",
+    "hash": "0xc25db86042768811849ef418e4b289fb9047a07a32b8e373f36a0a0140fbded5",
+    "block": 150694339,
+    "at": "2026-12-26T08:24:13.000Z",
+    "gas": 697309,
+    "priceWei": 100000000
+  },
+  {
+    "book": "concentrated",
+    "step": "reserve-4",
+    "hash": "0x3101bb7b31416e9d089404aa4d55efadad70d004fed0677ec301868e1eccd91c",
+    "block": 150694392,
+    "at": "2026-12-26T08:24:37.000Z",
+    "gas": 697309,
+    "priceWei": 100000000
+  },
+  {
+    "book": "concentrated",
+    "step": "seal",
+    "hash": "0x5a0d8079e86f86a19d626d938da01a2be6affc74eb4c1cd05846d2fc9f63466e",
+    "block": 150694404,
+    "at": "2026-12-26T08:24:42.000Z",
+    "gas": 556534,
+    "priceWei": 100000000
+  },
+  {
+    "book": "concentrated",
+    "step": "dispatch",
+    "hash": "0xedcb2f9d88286a14042b5a969b3f012c029ed0c217ef6cad924d39488f8292ec",
+    "block": 150694436,
+    "at": "2026-12-26T08:24:56.000Z",
+    "gas": 899421,
+    "priceWei": 100000000
+  }
+]

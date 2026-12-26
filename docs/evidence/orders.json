@@ -1,0 +1,95 @@
+{
+  "main": {
+    "creation": "0xcd7c88defdb583ea6d5f5cc2ee957df56656333daec2be8ae8227e9390bcdb3c",
+    "controller": "0x6d695f5E2CF7503aFB3eBD947EDCc07240999EC0",
+    "fund": "0x8214ab89eD11b147B0CfFA6154930212DeA8e04e",
+    "reservations": [
+      "0x473d4505e4fb818be9ffec54b98a5fa238557df67144fca752aa8c5c104ae959",
+      "0x8c07855f0db5762124c6d846698228dcd57749abb8e63ed99f2b2e5f5793d566",
+      "0x513158ab6593871964177415282466fc65221109b7e09f0db6d4d8348a74023e",
+      "0xa9679e7fbf9f523cd3bac2707672da0e717dac2b1f936a8bd62433ddd8bb1910"
+    ],
+    "seal": "0x724c2ba0126b5c26bcf7c249850ed6a3f692bb1582ac9495726b671f619d639a",
+    "dispatch": "0x8a5a310baff33fa590ba691e59735ccc74bd7cd6ed1e53c06372a32a4fa6a914",
+    "payments": [
+      {
+        "fund": "0x6ed29ab6b37c65f81bbb4edbf02cb16b954d232a37150ad4ec3cdaa4795df007",
+        "shares": "0x0ae031b581732ba518af4f354028a48a678100469ada4ed1b2ba96bf4148bb71",
+        "cash": "0xd27ac02322e079bc7616199857b44b507ce2a839c171f76efe574d0c383b7ad8"
+      },
+      {
+        "fund": "0x1b22b8026e3637bcd737909018bced74c9b70454691e30f00cea08e7e30f8a98",
+        "shares": "0x0afe2a4ba1fc92dc5f70fcff62900a6f029e1c6fea0753c12ea2c4251b96bcee",
+        "cash": "0x4cea8dab79d4569d013418f574f9a90f9defe49697bc0f25b460d14739d6fbf8"
+      }
+    ],
+    "claims": [
+      "0xa59448ec394b3173c94392e02508da656459332eb0d558b2ed21480e8a82b4b9",
+      "0x770755dba220721187f6a707a5628f6306b671d247b2606b821cbacf153938d4",
+      "0xe532e0cab418727795102469ac657eed5ae28e66c476d0ebf6914e5657e5bda0",
+      "0xa1e5189e5862c82f3790efebdbc08bfb130d02f5a376e5b9c67a170befc5a532",
+      "0xeced9cb512c2a544f9f6592c6e5b2b9c8a3faf25a0bb2cce94cb1e623151fc0f"
+    ],
+    "invoice": "BAY-02-M",
+    "supplier": {
+      "from": "0xe1926ac360F29e699bB75c27F202527f4C4e0381",
+      "to": "0x3E09D8094113761d16953936700DBAdCad5C786e",
+      "hash": "0x10194ea5c7c291a134a19580f4ae1712ce3a02db808ade7999997369282f8a65",
+      "request": "0x6d71bb1e2810aa3a3c648f8d046c71da9880e9b1fec874bfa8c947683f0caf1b",
+      "disclosure": "0x1541f5ba8d775a13e58352379eb57838c63a655f34e32aa4cd67fd637d73ed85"
+    }
+  },
+  "control": {
+    "creation": "0xcc52b0dbcb3aefed94b055a763b7e41865ec5517cd4cd15630de81a2aff9fc09",
+    "controller": "0x95C8852757eB3FA9255Ae227773af8f6FF216a4F",
+    "fund": "0x7ddA9266C38E954B1c46be909c12d1B784E37D5E",
+    "reservations": [
+      "0xa2686ee58e57e998b0b12ed86fc002c2dcbbb2959d59dd6bba22d1b371def907",
+      "0xf32e813d11fb08470a37873c9995ea1e4728c9d95a8614753238469129acae43",
+      "0x18ffa89777cbe6359ff3f57259f6e1455fa6a73fa576ada345e25031e721c47d",
+      "0x10956fecc04ac53ce743f2052aa2eaf12237a81e47eb72ca6d2f1d7883d3b530"
+    ],
+    "seal": "0x8c8e097c79d8010859ac05c4e08e53dde36d5c09f816596071048eab97c613dd",
+    "dispatch": "0x176ba4cfa6298b497324df107443ecbf51930b9178a3eb162f945111bb90194d",
+    "payments": [
+      {
+        "fund": "0xd63a88c6020f724435ed55201f7183d6ed47d8e8a8f6ad42225c3b0e80260e90",
+        "shares": "0x2e84529cce192b6eaa6548bbb5ba860f3136bcf4a5e7eccbf16f46c2afb7d9c5",
+        "cash": "0xdf0c4feb2ab4d72722a69a9ad347514043f85a3e692d3d06ef4aebac7c999caa"
+      },
+      {
+        "fund": "0x109eba903c0fab1ca433b974d890bebf420c43d0e0541ea784e44a2cbe5379db",
+        "shares": "0xe9c7c69aa7e9fb3498650177db70ad78c50f89569cf6f08204a6b8e2edb91ee8",
+        "cash": "0xc7401d8e83a8352c6f65804645225f65726b3b953b71c3454fa6f45513095114"
+      }
+    ],
+    "claims": [
+      "0xfc0968d5632c579fd61f9aa38cb5c06177f2e8d894c717760ae5b8a8dfc7b8bb",
+      "0x34f0357e3c2504abd97880b33a5f720601674e12bbe0457349c8a149d50216a2",
+      "0x6bb3a3e904bd9ffe334ba65bda0c4de4148327977a2c7ca49032825c437b6c77",
+      "0x5b25c34ffb0c35370e5e67109074f7f1900b482521dde9de7e1b27b185feb499",
+      "0xedbe707e47fc581ea96382f18bb38f4ecaef6ea34dae0f56ff5ac32aad176bd6"
+    ],
+    "invoice": "BAY-02-C",
+    "supplier": {
+      "from": "0xeB6B0BD9ba8eD60f5c5c20366F11c4dEa6248AF5",
+      "to": "0x1710619D580aD81dd4F1eC36Eb15e3d0ec8d18f5",
+      "hash": "0x0c33a1627cc29101d67e544d40e0fd00c1a0d3553f74937279ea59b50238f979",
+      "request": "0xf016f21e4d3bd289b7e9aa3da91cfd2ae13fa7eb0a00d12ce1ad6952eafad1fe",
+      "disclosure": "0xa90a84899d50044b118e0d2059b014dd754c0e5d4c64d5fbb7623b421383897f"
+    }
+  },
+  "concentrated": {
+    "creation": "0x3bc30a3702a27c385cc70696e990a790333a6b35fb03580afab3770b6815aef6",
+    "controller": "0xD19F6bA1791Bf87ceE8a8916aAf5Bb3008cec0F2",
+    "fund": "0x27Fe196cC928BC2E3b6033A605348678fDF22393",
+    "reservations": [
+      "0x3f160732a7b54c94759bdf00cc56751e1210afb15369f9193f37c3bce620289f",
+      "0x9be8333e2f8bbbc2ed6485edaeca871a32972b7ec58efd9902c662e4527a17cf",
+      "0xc25db86042768811849ef418e4b289fb9047a07a32b8e373f36a0a0140fbded5",
+      "0x3101bb7b31416e9d089404aa4d55efadad70d004fed0677ec301868e1eccd91c"
+    ],
+    "seal": "0x5a0d8079e86f86a19d626d938da01a2be6affc74eb4c1cd05846d2fc9f63466e",
+    "dispatch": "0xedcb2f9d88286a14042b5a969b3f012c029ed0c217ef6cad924d39488f8292ec"
+  }
+}
