@@ -1,0 +1,17 @@
+{
+  "name": "@window-two/operator",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@window-two/fhe": "*",
+    "@window-two/ledger": "*",
+    "@window-two/receipt": "*",
+    "@window-two/settlement": "*",
+    "@zama-fhe/sdk": "3.10.0",
+    "viem": "2.58.15"
+  }
+}
