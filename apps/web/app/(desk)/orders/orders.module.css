@@ -1,0 +1,126 @@
+.footnote {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--stroke);
+  color: var(--muted);
+}
+.footnote svg {
+  margin-top: 2px;
+  color: var(--pine);
+}
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: 19px;
+  padding-top: 20px;
+  border-top: 1px solid #43606a;
+}
+.step p {
+  padding-top: 3px;
+}
+.step > span {
+  color: var(--lime);
+  font: 500 16px var(--mono);
+}
+.orderNav {
+  display: flex;
+  justify-content: space-between;
+  margin: 36px 0 24px;
+  gap: 20px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.manifest h1 {
+  font-size: clamp(39px, 4vw, 62px);
+}
+.aggregates {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  border-block: 1px solid #456168;
+  padding: 22px 0;
+}
+.aggregates span {
+  display: block;
+  font: 500 11px var(--mono);
+  letter-spacing: 0.06em;
+  color: #adcac1;
+  text-transform: uppercase;
+}
+.aggregates strong {
+  display: block;
+  font: 550 clamp(22px, 2.04vw, 31px) var(--display);
+  margin-top: 8px;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.statement {
+  border-top: 4px solid var(--pine);
+}
+.statement select {
+  max-width: 100%;
+}
+.credit {
+  background: #e6f0df;
+  padding: 20px;
+  border-radius: 10px;
+}
+.credit span {
+  display: block;
+  font-size: 14px;
+  color: var(--pine);
+}
+.value {
+  display: block;
+  font: 560 clamp(25px, 3.1vw, 43px) var(--display);
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  margin: 4px 0 6px;
+  overflow-wrap: anywhere;
+}
+.alloc {
+  padding: 16px;
+  margin-top: 14px;
+  border-radius: 8px;
+  border: 1px solid var(--stroke);
+}
+.alloc > strong {
+  display: block;
+  margin-bottom: 9px;
+  font-size: 14px;
+}
+.fill > p {
+  margin: 5px 0 15px;
+}
+.fill + .fill {
+  border-top: 1px solid var(--stroke);
+  padding-top: 16px;
+}
+@media (max-width: 750px) {
+  .aggregates,
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .aggregates > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .aggregates strong {
+    margin-top: 0;
+  }
+  .alloc {
+    padding: 12px;
+  }
+}
