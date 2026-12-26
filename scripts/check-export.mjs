@@ -80,17 +80,21 @@ assert.match(pages.get("404.html")?.querySelector("h1")?.text ?? "", /page not f
 const notices = "THIRD_PARTY_NOTICES.txt";
 const expected = readFileSync(join(root, "docs/licenses", notices), "utf8");
 assert(expected.trim() && read(notices) === expected, `Missing or stale ${notices}`);
+const { seconds, chapters, sha256 } = JSON.parse(
+  readFileSync(join(root, "apps/web/app/demo/timing.json"), "utf8"),
+);
 const routes = ["", "orders/", "payments/", "new/", "privacy/", "records/", "evidence/", "demo/"];
 for (const route of routes) {
   const page = pages.get(`${route}index.html`);
   assert(page, `Missing ${base}${route}`);
   const image = route === "demo/" ? "film/poster.webp" : "window-two.png";
+  const version = route === "demo/" ? `?v=${sha256.poster.slice(0, 12)}` : "";
   assert(files.get(image), `Missing preview ${image}`);
   for (const selector of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
     const ref = page.querySelector(selector)?.getAttribute("content");
     assert.equal(
       ref,
-      `${site.origin}${base === "/" ? "/window-two/" : base}${image}`,
+      `${site.origin}${base === "/" ? "/window-two/" : base}${image}${version}`,
       `${route}: ${selector}`,
     );
   }
@@ -117,9 +121,6 @@ assert.match(poster, /\.(webp|png|jpe?g)$/i);
 const track = video.querySelector('track[kind="captions"][srclang="en"][default]');
 const captions = local(route, track?.getAttribute("src"));
 assert.match(captions, /\.vtt$/i);
-const { seconds, chapters, sha256 } = JSON.parse(
-  readFileSync(join(root, "apps/web/app/demo/timing.json"), "utf8"),
-);
 assert(
   Number.isFinite(seconds) && seconds > 0 && seconds <= 180 && chapters[0]?.at === 0,
   "Invalid demo timing",

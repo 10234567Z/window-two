@@ -5,6 +5,7 @@ import { expect, test } from "./fixtures";
 
 const film = `/window-two/film/window-two.mp4?v=${timing.sha256.video.slice(0, 12)}`;
 const captions = `/window-two/film/window-two.vtt?v=${timing.sha256.captions.slice(0, 12)}`;
+const poster = `/window-two/film/poster.webp?v=${timing.sha256.poster.slice(0, 12)}`;
 
 async function expectDemoOnly(page: Page) {
   const main = page.getByRole("main");
@@ -54,10 +55,13 @@ test("cold load presents a paused, captioned film with local media and links", a
   await expect(video).toHaveJSProperty("playsInline", true);
   await expect(video).toHaveJSProperty("autoplay", false);
   await expect(video).toHaveAttribute("src", film);
-  await expect(video).toHaveAttribute(
-    "poster",
-    `/window-two/film/poster.webp?v=${timing.sha256.poster.slice(0, 12)}`,
-  );
+  await expect(video).toHaveAttribute("poster", poster);
+  for (const tag of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
+    await expect(page.locator(tag)).toHaveAttribute(
+      "content",
+      `https://10234567z.github.io${poster}`,
+    );
+  }
   await video.evaluate(async (element: HTMLVideoElement) => {
     const image = new Image();
     image.src = element.poster;

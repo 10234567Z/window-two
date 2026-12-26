@@ -9,7 +9,6 @@ import timing from "./timing.json";
 // Keep chapter jumps and captions in sync for visitors with an older film cached.
 const film = `${base}/film/window-two.mp4?v=${timing.sha256.video.slice(0, 12)}`;
 const captions = `${base}/film/window-two.vtt?v=${timing.sha256.captions.slice(0, 12)}`;
-const poster = `${base}/film/poster.webp?v=${timing.sha256.poster.slice(0, 12)}`;
 
 function clock(seconds: number) {
   return [Math.floor(seconds / 60), Math.floor(seconds % 60)]
@@ -17,7 +16,7 @@ function clock(seconds: number) {
     .join(":");
 }
 
-export default function Player() {
+export default function Player({ poster }: { poster: string }) {
   const video = useRef<HTMLVideoElement>(null);
   const [current, setCurrent] = useState(0);
   const [playback, setPlayback] = useState<"static" | "ready" | "failed">("static");

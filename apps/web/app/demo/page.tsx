@@ -5,15 +5,18 @@ import { preview } from "@/lib/metadata";
 import { base } from "@/lib/paths";
 import Player from "./Player";
 import styles from "./demo.module.css";
+import timing from "./timing.json";
 
 const title = "Selling fund shares to pay a Friday bill";
+const poster = `/film/poster.webp?v=${timing.sha256.poster.slice(0, 12)}`;
+
 export const metadata: Metadata = {
   title,
   ...preview(
     `${title} · Window Two`,
     "You collect money for the shares your fund buys on Friday, pay your supplier, then collect the rest on Monday. A walkthrough with test tokens.",
     {
-      path: "/film/poster.webp",
+      path: poster,
       width: 1920,
       height: 1080,
       alt: "Paying a $10,000 bill on Friday. A truck waits at loading bay 02.",
@@ -42,7 +45,7 @@ export default function Demo() {
             You collect the first payment on Friday, pay your supplier, then collect the rest on
             Monday.
           </p>
-          <Player />
+          <Player poster={`${base}${poster}`} />
         </main>
       </div>
     </div>
