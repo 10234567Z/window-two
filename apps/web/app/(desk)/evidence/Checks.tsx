@@ -58,8 +58,7 @@ export function Receipts() {
         }
       >
         Two buyers each tried to pay 10,000 test tokens (cUSDCMock). Both transactions say “Success”
-        because the token processed both requests. Check the receipts to see how much each supplier
-        got.
+        because the token processed both requests. It sends the full amount or zero.
       </PageTitle>
       <div className={styles.pair}>
         {paidBooks.map((key, i) => {

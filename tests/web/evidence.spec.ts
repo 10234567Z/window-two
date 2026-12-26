@@ -21,7 +21,9 @@ test("evidence has no default verdict and all three order invitations work", asy
   await page.goto("evidence/");
   await expect(page.locator('article[data-outcome="idle"]')).toHaveCount(2);
   await expect(page.getByText("Awaiting verification")).toHaveCount(2);
-  await expect(page.getByText(/Both transactions say “Success”/)).toBeVisible();
+  await expect(page.getByText(/Both transactions say “Success”/)).toContainText(
+    "It sends the full amount or zero.",
+  );
   await expect(page.locator("article").first()).toContainText("Friday payment");
   const shortfall = page.locator("article").last();
   await expect(shortfall).toContainText("Separate test");

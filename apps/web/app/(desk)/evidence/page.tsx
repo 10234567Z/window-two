@@ -21,9 +21,9 @@ export default function Evidence() {
       <div className={styles.note}>
         <h2>How can a transfer move zero?</h2>
         <p>
-          Both balances rounded to 10,000.00, but the second buyer was 0.000001 short. This token
-          only sends the full amount. If the buyer has too little, it sends zero and finishes the
-          transaction normally. The amount stays encrypted on the receipt.
+          Both balances rounded to 10,000.00. The second buyer was 0.000001 short, so the token sent
+          zero. A public “insufficient funds” error would reveal that the buyer was short. This
+          token keeps the amount encrypted and finishes the transaction normally.
         </p>
         <p>
           The suppliers chose to publish both receipts for these fictional invoices. You can check
