@@ -1,0 +1,46 @@
+.door {
+  transform: translateY(-103px);
+}
+
+.gate {
+  transform: translateY(-104px);
+}
+
+svg[data-state="hold"] .door,
+svg[data-state="hold"] .gate {
+  transform: translateY(0);
+}
+
+svg[data-state="ship"] .door {
+  transform: translateY(-180px);
+}
+
+svg[data-state="ship"] .gate {
+  transform: translateY(-159px);
+}
+
+svg[data-state="ship"] .truck {
+  transform: translateX(81px);
+}
+
+svg[data-state="ship"] .van {
+  transform: translateX(67px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .door,
+  .gate {
+    transition: transform 660ms cubic-bezier(0.35, 0, 0.18, 1);
+  }
+
+  .truck,
+  .van {
+    transition: transform 700ms ease-in-out;
+  }
+
+  svg[data-state="ship"] .truck,
+  svg[data-state="ship"] .van {
+    transition-duration: 1100ms;
+    transition-delay: 340ms;
+  }
+}
