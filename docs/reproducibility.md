@@ -35,7 +35,7 @@ downloads and verifies native solc. Elsewhere set `SOLC` to the matching executa
 
 Before building, check that `apps/web/public/film/` contains the actual
 `window-two.mp4`, `poster.webp` and `window-two.vtt`. The build needs these files
-alongside the [chapter and transcript timings](../apps/web/app/demo/timing.json).
+alongside the [chapter and scene timings](../apps/web/app/demo/timing.json).
 
 ```sh
 npm run build:pages
@@ -47,10 +47,12 @@ npm run test:web
 `build:pages` sets `NEXT_PUBLIC_BASE_PATH=/window-two`. The [export checker](../scripts/check-export.mjs)
 validates `apps/web/out` for routes, local links and assets, the 404 page, file
 sizes, build-machine paths and identical license text. It checks MP4 fast start and duration, matches
-each spoken passage to its captions, verifies the on-screen text and descriptions in the transcript,
-checks for a screen reader announcement on each silent card and rejects links to `/demo/` from product pages.
+each spoken passage to its captions, verifies chapter labels and times, checks for a screen reader
+announcement on each silent card and rejects links to `/demo/` from product pages.
 The [browser tests](../tests/web/) serve that export at `http://127.0.0.1:4187/window-two/`
-and exercise playback, seeking, captions, wallet flows with fixtures and axe accessibility checks.
+and exercise playback, chapter taps, captions, the MP4 download fallback, wallet flows with fixtures
+and axe accessibility checks. They also check that the transcript and supplier transaction explanation
+stay off the demo page even when the video fails to load.
 
 The optional [CI workflow](ci.yml) runs these checks on pull requests, pushes
 to `main` and manual runs when installed at `.github/workflows/ci.yml`. It has

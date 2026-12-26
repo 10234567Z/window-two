@@ -1,7 +1,27 @@
 import { AxeBuilder } from "@axe-core/playwright";
-import type { Locator } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import timing from "../../apps/web/app/demo/timing.json" with { type: "json" };
 import { expect, test } from "./fixtures";
+
+async function expectDemoOnly(page: Page) {
+  const main = page.getByRole("main");
+  await expect(main).toContainText("test tokens on BSC testnet");
+  await expect(main).not.toContainText(
+    /transcript|why do both supplier transactions|only the first supplier got paid|on screen:/i,
+  );
+  await expect(page.locator('#success, #transcript, [href*="transcript"], [data-at]')).toHaveCount(
+    0,
+  );
+  await expect(main.locator("button")).toHaveCount(timing.chapters.length);
+  const download = page.getByRole("link", { name: "Download MP4" });
+  await expect(download).toBeVisible();
+  await expect(download).toHaveAttribute("download", "window-two.mp4");
+  await expect(download).toHaveAttribute("href", "/window-two/film/window-two.mp4");
+  await expect(page.getByRole("link", { name: "Check both receipts" })).toHaveAttribute(
+    "href",
+    "/window-two/evidence/",
+  );
+}
 
 async function expectPlayingFrom(video: Locator, at: number) {
   await expect
@@ -59,13 +79,12 @@ test("cold load presents a paused, captioned film with local media and links", a
     "href",
     "/window-two/",
   );
-  await expect(page.getByRole("link", { name: "Check both receipts" })).toHaveAttribute(
-    "href",
-    "/window-two/evidence/",
+  await expectDemoOnly(page);
+  const spoken = timing.chapters.flatMap(({ lines }) => lines).filter((line) => !line.onScreen);
+  const captions = await video.evaluate((v: HTMLVideoElement) =>
+    Array.from(v.textTracks[0].cues!, (cue) => (cue as VTTCue).text).join(" "),
   );
-  const download = page.getByRole("link", { name: "Download MP4" });
-  await expect(download).toHaveAttribute("download", "window-two.mp4");
-  await expect(download).toHaveAttribute("href", "/window-two/film/window-two.mp4");
+  expect(captions.replace(/\s+/g, " ")).toBe(spoken.map(({ text }) => text).join(" "));
   const scan = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(scan.violations).toEqual([]);
 
@@ -82,23 +101,14 @@ test("cold load presents a paused, captioned film with local media and links", a
     .toBeGreaterThan(0);
 });
 
-test("the separate test explains why the second supplier got zero, including without video", async ({
-  page,
-}) => {
+test("failed playback offers the MP4 download and disables chapter jumps", async ({ page }) => {
   await page.route("**/film/window-two.mp4", (route) => route.abort());
   await page.goto("demo/");
-  await expect(page.getByRole("main").getByRole("alert")).toContainText("read the transcript");
-  const summary = page.getByRole("region", { name: /Why do both supplier transactions/ });
-  await expect(summary).toContainText("Only the first supplier got paid.");
-  await expect(summary).toContainText("The app blocked the payment.");
-  await expect(summary).toContainText("0.000001 short, so the supplier received zero.");
-  const transcript = page.getByRole("region", { name: "Transcript" });
-  await expect(transcript.getByRole("button").first()).toBeDisabled();
-  await expect(transcript.getByText("Separate test: just short")).toBeVisible();
-  await expect(transcript).toContainText("We’ll follow the first investor");
-  await expect(transcript).toContainText("On screen: You send the 10,000 tokens");
-  await expect(transcript).toContainText("On screen: A different buyer owes 10,000.");
-  await expect(transcript).toContainText("On screen: This token sends the full amount or zero.");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Download the MP4");
+  await expectDemoOnly(page);
+  const chapters = page.getByRole("region", { name: "Chapters" });
+  await expect(chapters.locator("button:disabled")).toHaveCount(timing.chapters.length);
+  await expect(chapters.locator("[aria-current]")).toHaveCount(0);
 });
 
 test("keyboard and pointer chapter jumps start playback and track native seeks", async ({
@@ -107,7 +117,12 @@ test("keyboard and pointer chapter jumps start playback and track native seeks",
   await page.goto("demo/");
   const video = page.locator("video");
   const chapters = page.getByRole("region", { name: "Chapters" }).getByRole("button");
-  await expect(chapters).toHaveCount(7);
+  await expect(chapters).toHaveCount(timing.chapters.length);
+  for (const [i, chapter] of timing.chapters.entries()) {
+    await expect(chapters.nth(i)).toHaveAccessibleName(
+      `Play from ${new Date(chapter.at * 1000).toISOString().slice(14, 19)} ${chapter.name}`,
+    );
+  }
   await chapters.nth(3).press("Enter");
   await expectPlayingFrom(video, timing.chapters[3].at);
   await expect(chapters.nth(3)).toHaveAttribute("aria-current", "step");
@@ -135,6 +150,9 @@ test("screen readers get each silent step without repeating the narration", asyn
     expect(line.announcement).toBeTruthy();
     await video.evaluate((v: HTMLVideoElement, at) => (v.currentTime = at + 0.2), line.at);
     await expect(text).toHaveText(line.announcement!);
+    await expect
+      .poll(() => video.evaluate((v: HTMLVideoElement) => v.textTracks[0].activeCues?.length))
+      .toBe(0);
     await video.evaluate((v: HTMLVideoElement, at) => (v.currentTime = at + 0.2), lines[i + 1].at);
     await expect(text).toBeEmpty();
   }
@@ -153,31 +171,24 @@ test("the whole player fits on a phone in landscape", async ({ page }) => {
   }
 });
 
-test("mobile transcript timestamps return to the inline film and play the selected line", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 360, height: 740 });
-  await page.goto("demo/");
-  const video = page.locator("video");
-  await expect(video).toBeInViewport({ ratio: 1 });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
-  await page.getByRole("link", { name: "Transcript" }).click();
-  const transcript = page.getByRole("region", { name: "Transcript" });
-  await expect(transcript.getByRole("heading", { level: 2 })).toBeInViewport();
-  const lines = timing.chapters.flatMap((chapter) => chapter.lines);
-  const index = lines.findIndex((line) => line.text.startsWith("This token sends"));
-  expect(index).toBeGreaterThan(0);
-  await expect(transcript.getByRole("button")).toHaveCount(lines.length);
-  const line = transcript.locator("p").nth(index);
-  await expect(line).toContainText(lines[index].text);
-  await line.getByRole("button").click();
-  await expectPlayingFrom(video, lines[index].at);
-  await expect(video).toBeInViewport({ ratio: 1 });
-  await expect(page.getByRole("button", { name: /Play from .*Separate test/ })).toHaveAttribute(
-    "aria-current",
-    "step",
-  );
-  await expect
-    .poll(() => video.evaluate((v: HTMLVideoElement) => v.textTracks[0].activeCues?.length))
-    .toBe(0);
+test.describe("phone chapter navigation", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 360, height: 740 } });
+
+  test("tapping a chapter returns to the inline film and starts playback", async ({ page }) => {
+    await page.goto("demo/");
+    const video = page.locator("video");
+    await expect(video).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      360,
+    );
+    const chapters = page.getByRole("region", { name: "Chapters" }).getByRole("button");
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect(video).not.toBeInViewport({ ratio: 1 });
+    for (const i of [timing.chapters.length - 1, 1]) {
+      await chapters.nth(i).tap();
+      await expectPlayingFrom(video, timing.chapters[i].at);
+      await expect(video).toBeInViewport({ ratio: 1 });
+      await expect(chapters.nth(i)).toHaveAttribute("aria-current", "step");
+    }
+  });
 });

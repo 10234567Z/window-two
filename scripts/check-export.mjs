@@ -106,8 +106,13 @@ assert(
 );
 const film = local(route, video.getAttribute("src"));
 assert.match(film, /\.mp4$/i);
+assert.equal(local(route, demo.querySelector("a[download]")?.getAttribute("href")), film);
+assert.equal(
+  demo.querySelector('main a[href$="/evidence/"]')?.getAttribute("href"),
+  `${base}evidence/`,
+);
 assert.match(local(route, video.getAttribute("poster")), /\.(webp|png|jpe?g)$/i);
-const track = video.querySelector('track[kind="captions"]');
+const track = video.querySelector('track[kind="captions"][srclang="en"][default]');
 const captions = local(route, track?.getAttribute("src"));
 assert.match(captions, /\.vtt$/i);
 const { seconds, chapters } = JSON.parse(
@@ -161,16 +166,30 @@ const cues = blocks.map((block) => {
   end = stop;
   return { start, stop, text };
 });
-const titles = demo.querySelectorAll("#transcript ~ div h3").map((el) => el.text);
-assert.deepEqual(
-  titles,
-  chapters.map(({ name }) => name),
-  "Stale chapter titles",
+const main = demo.querySelector("main");
+assert.doesNotMatch(
+  main.text,
+  /transcript|why do both supplier transactions|only the first supplier got paid|on screen:/i,
 );
+assert.equal(
+  main.querySelectorAll('#success, #transcript, [href*="transcript"], [data-at]').length,
+  0,
+);
+const buttons = main.querySelectorAll('section[aria-labelledby="chapters"] ol button');
+assert.equal(buttons.length, chapters.length, "Missing chapter controls");
+assert.equal(main.querySelectorAll("button").length, buttons.length, "Unexpected seek controls");
 for (const [i, chapter] of chapters.entries()) {
   const next = chapters[i + 1]?.at ?? seconds;
   assert(Number.isFinite(chapter.at) && chapter.at < next, `Invalid chapter time ${i}`);
   assert(chapter.name.trim() && chapter.lines.length, `Empty chapter ${i}`);
+  const clock = [Math.floor(chapter.at / 60), Math.floor(chapter.at % 60)]
+    .map((part) => String(part).padStart(2, "0"))
+    .join(":");
+  assert.equal(
+    normalize(buttons[i].text),
+    `Play from ${clock}${chapter.name}`,
+    `Stale chapter ${i}`,
+  );
   let previous = -1;
   for (const { at, text, onScreen, description, announcement } of chapter.lines) {
     assert(
@@ -192,29 +211,18 @@ for (const [i, chapter] of chapters.entries()) {
     previous = at;
   }
 }
-const transcript = chapters.flatMap(({ lines }) => lines);
+const scenes = chapters.flatMap(({ lines }) => lines);
 const words = (items) => normalize(items.map(({ text }) => text).join(" "));
-const passages = demo.querySelectorAll("#transcript ~ div p[data-at]");
-assert.equal(passages.length, transcript.length, "Missing transcript lines");
 assert.equal(
   words(cues),
-  words(transcript.filter((line) => !line.onScreen)),
-  "Captions differ from spoken transcript",
+  words(scenes.filter((line) => !line.onScreen)),
+  "Captions differ from spoken lines in timing.json",
 );
-// A transcript timestamp can cover several shorter cues. The film opens with a short pause.
-for (const [i, line] of transcript.entries()) {
-  const next = transcript[i + 1]?.at ?? duration;
+// A spoken line can cover several shorter cues. The film opens with a short pause.
+for (const [i, line] of scenes.entries()) {
+  const next = scenes[i + 1]?.at ?? duration;
   const group = cues.filter((cue) => cue.start >= line.at && cue.start < next);
-  const label = `Transcript at ${line.at}s`;
-  const passage = passages[i];
-  assert.equal(passage.getAttribute("data-at"), String(line.at), `${label}: wrong seek time`);
-  const visible = line.onScreen ? `On screen: ${line.text}` : line.text;
-  const note = line.description ? ` On screen: ${line.description}` : "";
-  assert.equal(
-    normalize(passage.querySelector(":scope > span")?.text ?? ""),
-    normalize(visible + note),
-    `${label}: stale transcript or scene description`,
-  );
+  const label = `Scene at ${line.at}s`;
   if (line.onScreen) {
     assert.equal(group.length, 0, `${label}: unexpected captions over on-screen text`);
     continue;

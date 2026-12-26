@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowRight, Download } from "lucide-react";
+import { ArrowRight, Download } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { base } from "@/lib/paths";
 import styles from "./demo.module.css";
@@ -82,14 +82,9 @@ export default function Player() {
           <span className="srOnly" role="status" aria-atomic="true">
             {failed ? "" : announcement}
           </span>
-          {failed && (
-            <p role="alert">Playback unavailable. Download the film or read the transcript.</p>
-          )}
+          {failed && <p role="alert">Playback unavailable. Download the MP4 to watch offline.</p>}
           <div className={styles.actions}>
             <span className={styles.time}>{clock(Math.round(timing.seconds))}</span>
-            <a href="#transcript">
-              Transcript <ArrowDown size={15} aria-hidden="true" />
-            </a>
             <a href={film} download="window-two.mp4">
               Download MP4 <Download size={15} aria-hidden="true" />
             </a>
@@ -105,7 +100,7 @@ export default function Player() {
                 <button
                   type="button"
                   disabled={failed}
-                  aria-current={current === i ? "step" : undefined}
+                  aria-current={!failed && current === i ? "step" : undefined}
                   onClick={() => playFrom(at)}
                 >
                   <span className="srOnly">Play from </span>
@@ -126,60 +121,6 @@ export default function Player() {
           Check both receipts <ArrowRight size={16} aria-hidden="true" />
         </a>
       </div>
-      <section className={styles.explanation} aria-labelledby="success">
-        <h2 id="success">Why do both supplier transactions say “Success”?</h2>
-        <p>
-          Two buyers each tried to pay 10,000 tokens. “Success” means the token processed the
-          request. <strong>Only the first supplier got paid.</strong> All 10,000 tokens arrived on
-          Friday.
-        </p>
-        <p>
-          In a separate test, a different buyer had 9,999.999999. The app blocked the payment. We
-          asked the token directly to send 10,000 so we could check the supplier’s receipt. This
-          token sends the full amount or zero. The buyer was 0.000001 short, so the supplier
-          received zero.
-        </p>
-        <p>
-          A public “insufficient funds” error would give away the shortfall. The token encrypts the
-          amount instead. For this example, both suppliers published their receipts.
-        </p>
-      </section>
-      <section className={styles.transcript} aria-labelledby="transcript">
-        <h2 id="transcript" tabIndex={-1}>
-          Transcript
-        </h2>
-        {timing.chapters.map(({ at, name, lines }) => (
-          <div className={styles.passage} key={at}>
-            <h3>{name}</h3>
-            <div>
-              {lines.map((line) => (
-                <p key={line.at} data-at={line.at}>
-                  <button
-                    type="button"
-                    className={styles.time}
-                    disabled={failed}
-                    onClick={() => playFrom(line.at)}
-                  >
-                    <span className="srOnly">Play from </span>
-                    {clock(line.at)}
-                  </button>
-                  <span>
-                    {"onScreen" in line && line.onScreen && <strong>On screen: </strong>}
-                    {line.text}
-                    {"description" in line && line.description && (
-                      <span className={styles.description}>
-                        {" "}
-                        <strong>On screen: </strong>
-                        {line.description}
-                      </span>
-                    )}
-                  </span>
-                </p>
-              ))}
-            </div>
-          </div>
-        ))}
-      </section>
     </>
   );
 }
