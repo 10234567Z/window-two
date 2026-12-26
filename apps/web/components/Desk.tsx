@@ -65,6 +65,7 @@ function WalletDialog({
   const alive = useRef(true);
   useEffect(() => {
     const dialog = ref.current!;
+    const opener = document.activeElement;
     alive.current = true;
     dialog.showModal();
     const cleanup = providers(setOptions);
@@ -75,6 +76,8 @@ function WalletDialog({
       cleanup();
       dialog.close();
       document.body.style.overflow = prior;
+      if (opener instanceof HTMLElement && opener.isConnected)
+        opener.focus({ preventScroll: true });
     };
   }, []);
   useEffect(() => {
@@ -263,7 +266,17 @@ export function Desk({ children }: { children: ReactNode }) {
   return (
     <Context.Provider value={context}>
       <div className={styles.frame}>
-        <a className="skip" href="#main">
+        <a
+          className="skip"
+          href="#main"
+          onClick={(event) => {
+            // Fragments carry order and payment identifiers. Never overwrite an invitation.
+            event.preventDefault();
+            const main = document.getElementById("main");
+            main?.focus({ preventScroll: true });
+            main?.scrollIntoView({ block: "start" });
+          }}
+        >
           Skip to content
         </a>
         <header className={styles.header}>
@@ -330,7 +343,7 @@ export function Desk({ children }: { children: ReactNode }) {
             </button>
           </div>
         )}
-        <main id="main" className="wrap" key={account?.from ?? "guest"}>
+        <main id="main" tabIndex={-1} className="wrap" key={account?.from ?? "guest"}>
           {children}
         </main>
         <footer className={`wrap ${styles.footer}`}>

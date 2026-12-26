@@ -5,7 +5,10 @@ import { useEffect, useState } from "react";
 export function useFragment() {
   const [current, setCurrent] = useState("");
   useEffect(() => {
-    const update = () => setCurrent(window.location.hash.slice(1));
+    const update = () => {
+      const fragment = window.location.hash.slice(1);
+      if (fragment !== "main") setCurrent(fragment);
+    };
     update();
     window.addEventListener("hashchange", update);
     window.addEventListener("popstate", update);
