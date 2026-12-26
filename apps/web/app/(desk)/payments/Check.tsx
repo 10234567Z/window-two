@@ -275,8 +275,8 @@ export function Check({ hash, move }: { hash: string; move: (value: string) => v
             {!account ? (
               <>
                 <p className="subtle">
-                  Connect the receiving wallet to verify a payment. The buyer’s other balances stay
-                  private.
+                  Connect the receiving wallet to check the amount. This receipt won’t give you
+                  access to the buyer’s fund statement.
                 </p>
                 <ConnectButton label="Connect recipient" />
               </>
@@ -359,10 +359,14 @@ export function Check({ hash, move }: { hash: string; move: (value: string) => v
               {released
                 ? "Marked in this browser."
                 : !result
-                  ? "Only the receiving wallet can confirm the amount here."
+                  ? "If the payer is short, this test token can process the request without moving any tokens."
                   : release
-                    ? "Confirm the invoice before release."
-                    : "Review this payment before taking any action."}
+                    ? "The amount matches. Check that this receipt hasn’t already been used."
+                    : result.amount === 0n
+                      ? "Your wallet received no tokens from this transaction."
+                      : result.outcome === "hold"
+                        ? "The amount received differs from the amount due. Check with the payer."
+                        : "Check your shared records for a previous release."}
             </p>
           </div>
         </section>
@@ -371,7 +375,7 @@ export function Check({ hash, move }: { hash: string; move: (value: string) => v
           {[
             "BSC testnet and two confirmations",
             "One matching transfer between both wallets",
-            "The exact encrypted amount in the event",
+            "Amount received against the exact amount due",
           ].map((t) => (
             <div key={t} className={styles.checklist}>
               <CheckCircle2 size={16} />

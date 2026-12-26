@@ -16,7 +16,7 @@ import records from "../../../../../docs/evidence/orders.json";
 
 export const groups = [
   ["main", "First order"],
-  ["control", "Control"],
+  ["control", "Shortfall"],
   ["concentrated", "Concentrated"],
 ] as const;
 export type Book = (typeof groups)[number][0];

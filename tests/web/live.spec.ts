@@ -128,8 +128,11 @@ async function verifyReceipts(page: Page) {
   await expect(page.locator('article[data-outcome="hold"] strong')).toHaveText("0.000000");
 }
 
-test("public disclosures prove different amounts for two successful payments", async ({ page }) => {
+test("the funded buyer paid in full and the shortfall test sent zero", async ({ page }) => {
   await verifyReceipts(page);
+  await expect(page.getByRole("heading", { name: "Paid in full" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Nothing received" })).toBeVisible();
+  await expect(page.getByText(/Only the first supplier was paid/)).toBeVisible();
   await page.setViewportSize({ width: 320, height: 720 });
   for (const summary of await page.locator("article summary").all()) await summary.click();
   await expect(page.locator("article").getByText("Output handle")).toHaveCount(2);
@@ -168,7 +171,7 @@ test("a new, unrelated identity is explicitly denied a private read", async ({ p
   await expect(page.getByText(/^0xcd06c32b81979627/)).toBeVisible();
 });
 
-for (const key of ["First order", "Control", "Concentrated"]) {
+for (const key of ["First order", "Shortfall", "Concentrated"]) {
   test(`verifies ${key} reservations, permissions, dispatch and settlement`, async ({ page }) => {
     await page.goto("evidence/");
     await page.getByRole("button", { name: key, exact: true }).click();

@@ -12,8 +12,8 @@ export function Payments() {
     <>
       <PageTitle section="Confidential cash · BSC testnet" title="Payments">
         {send
-          ? "Pay a supplier in cUSDCMock. Check the exact amount before signing."
-          : "A confirmed transaction can move zero tokens. Open the actual receipt before you let a shipment leave."}
+          ? "Pay a supplier from your wallet’s cUSDCMock balance. If you’re using a fund payment, claim it first. Check the exact amount before signing."
+          : "Before you ship, compare what your wallet received with the unpaid invoice. A successful transaction alone doesn’t tell you how much arrived."}
       </PageTitle>
       <div className="column">
         <Tabs

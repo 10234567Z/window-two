@@ -129,22 +129,27 @@ export function Pay() {
           <h2>
             {sent === undefined
               ? "Open the payment receipt"
-              : sent === review?.amount
-                ? "Payment verified"
-                : "Payment mismatch"}
+              : sent === 0n
+                ? "Supplier received zero"
+                : sent === review.amount
+                  ? "Payment verified"
+                  : "Payment mismatch"}
           </h2>
           {sent !== undefined ? (
             <div className={styles.amountBox}>
               <span>Actual transfer · cUSDCMock</span>
               <strong>{formatUnits6(sent)}</strong>
-              {sent !== review?.amount && (
-                <p>Check with your supplier before any further action.</p>
+              {sent !== review.amount && (
+                <p>
+                  Expected {formatUnits6(review.amount)}. Check with your supplier before sending
+                  another payment.
+                </p>
               )}
             </div>
           ) : (
             <p className="subtle">
-              The transaction is confirmed. The transfer amount is still private. Don’t resend while
-              the read is pending.
+              The transaction is confirmed. Verify how much your supplier received. Don’t resend
+              while you wait.
             </p>
           )}
           <Notice busy={busy} error={error} />
@@ -391,8 +396,9 @@ export function Pay() {
         <section className="panel column">
           <h3>Check twice</h3>
           <p className="subtle small">
-            The confidential token can transfer zero if the balance changes while your payment is
-            being confirmed. Verify the event before relying on it.
+            The app checks your balance and stops the payment if you’re short. If your balance drops
+            too low after that check, cUSDCMock can move zero tokens. Verify the amount after
+            confirmation.
           </p>
           <Explorer id={WRAPPER} kind="address">
             Token contract

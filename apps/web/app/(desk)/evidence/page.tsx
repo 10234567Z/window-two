@@ -7,10 +7,10 @@ import { Receipts, OrderChecks, AccessTest } from "./Checks";
 import styles from "./evidence.module.css";
 
 export const metadata: Metadata = {
-  title: "Settlement evidence",
+  title: "Did the supplier get paid?",
   ...preview(
-    "Two successful transactions. One paid invoice. · Window Two",
-    "Check two public supplier receipts and trace their orders on BSC testnet without a wallet.",
+    "Did the supplier get paid? · Window Two",
+    "Check the amount a supplier received on BSC testnet. See what happens in a separate test when the buyer is just short.",
   ),
 };
 
@@ -19,16 +19,16 @@ export default function Evidence() {
     <>
       <Receipts />
       <div className={styles.note}>
-        <h2>Why check the receipt?</h2>
+        <h2>How can a transfer move zero?</h2>
         <p>
-          A confidential transfer can succeed and move zero. Both test balances rounded to
-          10,000.00. One was short by 0.000001. Window Two blocked that payment, so the test
-          operator sent the control request directly to the token contract.
+          Both balances rounded to 10,000.00, but the second buyer was 0.000001 short. This token
+          only sends the full amount. If the buyer has too little, it sends zero and finishes the
+          transaction normally. The amount stays encrypted on the receipt.
         </p>
         <p>
-          The suppliers deliberately published the two transfer results for these fictional
-          invoices. The requested amounts and holder statements remain encrypted on chain. Invoice
-          terms and shipping decisions are off chain.
+          The suppliers chose to publish both receipts for these fictional invoices. You can check
+          the amounts received. The receipts don’t prove the buyers’ starting balances, the invoice
+          terms or whether anything shipped.
         </p>
       </div>
       <div className={styles.checks}>

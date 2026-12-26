@@ -32,13 +32,19 @@ import type { checkReader } from "./reader";
 import { useCheck } from "./useCheck";
 import styles from "./evidence.module.css";
 
+function receiptTitle(amount: bigint | undefined, first: boolean) {
+  if (amount === undefined) return first ? "Enough to pay" : "Just short";
+  if (amount === BILL) return "Paid in full";
+  return amount === 0n ? "Nothing received" : "Amount differs";
+}
+
 export function Receipts() {
   const { result, busy, error, run } = useCheck<Comparison>();
   return (
     <>
       <PageTitle
-        section="Settlement evidence · No wallet needed"
-        title="What actually moved?"
+        section="BSC testnet · No wallet needed"
+        title="Did the supplier get paid?"
         action={
           <button
             type="button"
@@ -51,8 +57,9 @@ export function Receipts() {
           </button>
         }
       >
-        Two successful transactions. Two invoices for 10,000 cUSDCMock. Check the amount each
-        supplier received against the public proofs on BSC testnet.
+        Two buyers each tried to pay 10,000 test tokens (cUSDCMock). Both transactions say “Success”
+        because the token processed both requests. Check the receipts to see how much each supplier
+        got.
       </PageTitle>
       <div className={styles.pair}>
         {paidBooks.map((key, i) => {
@@ -64,15 +71,9 @@ export function Receipts() {
               <div className={styles.face}>
                 <div>
                   <div className="label">
-                    {invoice} · {i ? "Control" : "First order"}
+                    {invoice} · {key === "main" ? "Friday payment" : "Separate test"}
                   </div>
-                  <h2>
-                    {!verified
-                      ? "Supplier receipt"
-                      : outcome === "ship"
-                        ? "Amount matched"
-                        : "Hold shipment"}
-                  </h2>
+                  <h2>{receiptTitle(verified?.amount, key === "main")}</h2>
                   <p>
                     {verified ? (
                       <>
@@ -85,10 +86,22 @@ export function Receipts() {
                 </div>
                 <BaySignal state={outcome} className={styles.bay} />
               </div>
+              <p className={styles.setup}>
+                {key === "main"
+                  ? "The buyer collected 10,000.000000 from the fund. In a separate step, the buyer used Window Two to pay the supplier."
+                  : "This buyer had 9,999.999999. The app blocked the payment. To test the supplier’s receipt, we bypassed the app and asked the token directly."}
+              </p>
               <div className={styles.trail}>
-                <Explorer id={supplier.hash}>Transfer</Explorer>
-                <Explorer id={supplier.request}>Request</Explorer>
-                <Explorer id={supplier.disclosure}>Disclosure</Explorer>
+                <Explorer id={supplier.hash}>
+                  Transfer<span className="srOnly"> for invoice {invoice}</span>
+                </Explorer>
+                <Explorer id={supplier.request}>
+                  Request
+                  <span className="srOnly"> to publish the amount for invoice {invoice}</span>
+                </Explorer>
+                <Explorer id={supplier.disclosure}>
+                  Disclosure<span className="srOnly"> for invoice {invoice}</span>
+                </Explorer>
               </div>
               <details className={styles.facts}>
                 <summary>Receipt details</summary>
@@ -144,7 +157,9 @@ export function Receipts() {
       <div className={styles.feedback}>
         <Notice busy={busy} error={error}>
           {result &&
-            "Both receipts verified. Each disclosure matches the original transfer and supplier request."}
+            (result[0].amount === BILL && result[1].amount === 0n
+              ? "Both receipts verified. Only the first supplier was paid. The second received zero."
+              : "Both receipts verified. Each amount matches the supplier’s public disclosure.")}
         </Notice>
       </div>
     </>
@@ -164,9 +179,9 @@ function Details({ findings }: { findings: Findings }) {
       <details open>
         <summary>Encrypted instructions · {inputs.length} of 4</summary>
         <p className="subtle small">
-          Each proof is attached to a holder’s accepted transaction. On each reservation the
-          controller, registrar and submitting holder have direct grants. The other three holders
-          have none. Public decryption is off.
+          All four holders submitted encrypted requests. Each request grants direct access to its
+          sender, the registrar and the order contract. The other three holders have no direct
+          access.
         </p>
         <dl className="details">
           {inputs.map((input, i) => (
@@ -239,8 +254,10 @@ function Order({ name }: { name: Book }) {
     <>
       <p className="subtle small">
         {name === "concentrated"
-          ? "In the test inputs, one holder supplied 98% of the order. The signed zero proves the order was rejected. It doesn’t reveal why."
-          : "Check four encrypted instructions, direct permissions, the signed total, two deposits and five claims. Individual claim amounts stay encrypted on chain."}
+          ? "One holder supplied 98% of this test order. The signed zero proves the order was rejected. It doesn’t reveal why."
+          : name === "main"
+            ? "In the Friday example, the fund paid for some shares first and the rest later. Check both fund payments and the investors’ encrypted claims."
+            : "In the shortfall test, the fund paid the group the same totals. A tiny change in one investor’s share left that buyer just short of the invoice."}
       </p>
       <div className={styles.orderLinks}>
         <Link href={orderUrl(ref.creation)} className="plainLink">
@@ -288,7 +305,7 @@ export function OrderChecks() {
   return (
     <section className="panel column">
       <div className="label eyebrow">Order history</div>
-      <h2>Trace a redemption</h2>
+      <h2>Check the fund order</h2>
       <Tabs label="Test order" items={groups} value={name} onChange={setName} />
       <Order key={name} name={name} />
     </section>
@@ -302,8 +319,8 @@ export function AccessTest() {
       <div className="label eyebrow">Private statement</div>
       <h2>Try an unlisted wallet</h2>
       <p className="subtle">
-        Use a fresh, temporary identity to try opening holder 1’s reservation in the first test
-        order. Your wallet stays out of the check. No transaction is sent.
+        Can a stranger see how many shares the first investor offered to sell? Try opening that
+        request with a temporary wallet. You don’t need to connect or send a transaction.
       </p>
       <button
         type="button"

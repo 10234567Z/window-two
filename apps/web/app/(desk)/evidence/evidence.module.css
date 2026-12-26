@@ -8,12 +8,17 @@
   align-items: start;
 }
 .ticket {
+  display: flex;
+  flex-direction: column;
   border: 1px solid var(--stroke);
   background: var(--card);
   border-radius: var(--radius);
   overflow: hidden;
   min-width: 0;
   --gutter: clamp(20px, 2vw, 32px);
+}
+.pair:not(:has(details[open])) {
+  align-items: stretch;
 }
 .face {
   display: grid;
@@ -49,6 +54,13 @@
 .bay {
   display: block;
   padding-right: 6%;
+}
+.setup {
+  flex: 1;
+  padding: 18px var(--gutter) 0;
+  color: var(--muted);
+  font-size: 15px;
+  text-wrap: pretty;
 }
 .trail {
   padding: 17px var(--gutter);

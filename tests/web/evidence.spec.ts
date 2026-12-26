@@ -21,9 +21,20 @@ test("evidence has no default verdict and all three order invitations work", asy
   await page.goto("evidence/");
   await expect(page.locator('article[data-outcome="idle"]')).toHaveCount(2);
   await expect(page.getByText("Awaiting verification")).toHaveCount(2);
-  await expect(page.getByRole("link", { name: "Disclosure", exact: true })).toHaveCount(2);
+  await expect(page.getByText(/Both transactions say “Success”/)).toBeVisible();
+  await expect(page.locator("article").first()).toContainText("Friday payment");
+  const shortfall = page.locator("article").last();
+  await expect(shortfall).toContainText("Separate test");
+  await expect(shortfall).toContainText("9,999.999999");
+  await expect(shortfall).toContainText("The app blocked the payment");
+  await expect(shortfall).toContainText("we bypassed the app");
+  for (const invoice of ["BAY-02-M", "BAY-02-C"]) {
+    await expect(
+      page.getByRole("link", { name: `Disclosure for invoice ${invoice}`, exact: true }),
+    ).toHaveAttribute("href", /\/tx\/0x[a-f0-9]{64}$/);
+  }
   const ids = new Set<string>();
-  for (const label of ["First order", "Control", "Concentrated"]) {
+  for (const label of ["First order", "Shortfall", "Concentrated"]) {
     const option = page.getByRole("button", { name: label, exact: true });
     await option.click();
     await expect(option).toHaveAttribute("aria-pressed", "true");
