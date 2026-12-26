@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { preview } from "@/lib/metadata";
 import { source } from "@/lib/paths";
 import { Receipts, OrderChecks, AccessTest } from "./Checks";
 import styles from "./evidence.module.css";
 
 export const metadata: Metadata = {
   title: "Settlement evidence",
-  description:
+  ...preview(
+    "Two successful transactions. One paid invoice. · Window Two",
     "Check two public supplier receipts and trace their orders on BSC testnet without a wallet.",
+  ),
 };
 
 export default function Evidence() {
