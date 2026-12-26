@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { txId } from "@window-two/settlement/network";
-import { isAddressEqual, type Hex, type PublicClient } from "viem";
+import { getAddress, isAddressEqual, type Address, type Hex, type PublicClient } from "viem";
 
 export const books = ["main", "control", "concentrated"] as const;
 export type Book = (typeof books)[number];
@@ -110,6 +110,51 @@ export async function readCall(client: PublicClient, row: Row) {
 }
 
 export type Call = Awaited<ReturnType<typeof readCall>>;
+
+// Reconstruct the smaller browser index from the verified transactions. The
+// invoice label is an off-chain reference, never evidence of what was paid.
+export function browserRecord(
+  book: Book,
+  rows: Row[],
+  controller: Address,
+  fund: Address,
+  payer: Address,
+  supplier?: Address,
+) {
+  const byStep = new Map(rows.map((row) => [row.step, row.hash]));
+  const hash = (step: string) => {
+    const value = byStep.get(step);
+    assert(value, `${book}: missing ${step}`);
+    return value;
+  };
+  const common = {
+    creation: hash("create"),
+    controller: getAddress(controller),
+    fund: getAddress(fund),
+    reservations: [1, 2, 3, 4].map((n) => hash(`reserve-${n}`)),
+    seal: hash("seal"),
+    dispatch: hash("dispatch"),
+  };
+  if (book === "concentrated") return common;
+  assert(supplier, "A funded example must have a verified supplier.");
+  return {
+    ...common,
+    payments: ["friday", "monday"].map((day) => ({
+      fund: hash(`${day}-fund`),
+      shares: hash(`${day}-shares`),
+      cash: hash(`${day}-cash`),
+    })),
+    claims: ["friday-claim", "monday-claim", "repeat-claim", "combined-2", "combined-3"].map(hash),
+    invoice: book === "main" ? "BAY-02-M" : "BAY-02-C",
+    supplier: {
+      from: getAddress(payer),
+      to: getAddress(supplier),
+      hash: hash("payment"),
+      request: hash("publish-request"),
+      disclosure: hash("publish-proof"),
+    },
+  };
+}
 
 // Books can overlap. Within one book, transaction position breaks ties in block time.
 export function checkOrder(previous: Call, next: Call) {

@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { assertChain, network } from "@window-two/settlement/network";
 import { formatEther, formatUnits, getAddress } from "viem";
-import { books, costs, parseIndex, type Row } from "./transactions/index.ts";
+import { books, browserRecord, costs, parseIndex, type Row } from "./transactions/index.ts";
 import { verifyBook } from "./transactions/verify.ts";
 
 async function main() {
@@ -12,13 +12,15 @@ async function main() {
   });
   if (values.help) {
     console.log(`Usage: tsx scripts/verify-transactions.ts [--json]
-Verify docs/evidence/transactions.json against BSC testnet (97).
+Verify docs/evidence/{transactions,orders}.json against BSC testnet (97).
 Use --json to print the reconstructed index to stdout. No wallet required.`);
     return;
   }
   const report = values.json ? console.error : console.log;
   const url = new URL("../docs/evidence/transactions.json", import.meta.url);
   const manifest = parseIndex(JSON.parse(await readFile(url, "utf8")));
+  const records: unknown = JSON.parse(await readFile(new URL("orders.json", url), "utf8"));
+  const browser: Record<string, unknown> = {};
   const client = network();
   await assertChain(client);
   const verified: Row[] = [];
@@ -29,6 +31,14 @@ Use --json to print the reconstructed index to stdout. No wallet required.`);
     report(`Checking ${book} on BSC testnet (${rows.length} transactions)…`);
     const result = await verifyBook(client, book, rows);
     const { phase, order, total, cash } = result.data;
+    browser[book] = browserRecord(
+      book,
+      result.rows,
+      order.controller,
+      result.data.fund,
+      order.holders[0],
+      result.payment?.supplier,
+    );
     verified.push(...result.rows);
     report(
       `${book}: ${order.controller} · ${phase} · ${formatUnits(total, 6)} shares · ${formatUnits(cash, 6)} USDCMock collected`,
@@ -47,6 +57,7 @@ Use --json to print the reconstructed index to stdout. No wallet required.`);
     "Expected distinct buyers and suppliers across the two payments.",
   );
   assert.deepEqual(verified, manifest);
+  assert.deepEqual(browser, records, "The browser index differs from the verified transactions.");
   const { gas, wei } = costs(verified);
   report(
     `Verified ${verified.length} contract transactions · ${gas} gas · ${formatEther(wei)} tBNB (excludes gas top-ups).`,

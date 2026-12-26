@@ -16,6 +16,7 @@ import { abi } from "@window-two/settlement";
 import { assetAbi, USDC } from "@window-two/settlement/token";
 import {
   books,
+  browserRecord,
   checkOrder,
   costs,
   parseIndex,
@@ -62,6 +63,31 @@ test("the index contains exactly 25 + 25 + 7 unique calls in scenario order", ()
 });
 
 const row = rows[5];
+
+test("the browser index uses the checked book’s calls and verified parties", () => {
+  const subset = (book: Row["book"]) => rows.filter((row) => row.book === book);
+  const fund = toHex(8, { size: 20 });
+  const payer = toHex(9, { size: 20 });
+  const supplier = toHex(7, { size: 20 });
+  const main = subset("main");
+  const result = browserRecord("main", main, controller, fund, payer, supplier);
+  assert("supplier" in result);
+  assert.equal(result.supplier.to, supplier);
+  assert.equal(result.supplier.from, payer);
+  assert.deepEqual(
+    [result.supplier.hash, result.supplier.request, result.supplier.disclosure],
+    [main[13].hash, main[23].hash, main[24].hash],
+  );
+  assert.deepEqual(
+    result.claims,
+    [12, 19, 20, 21, 22].map((i) => main[i].hash),
+  );
+  assert.throws(() => browserRecord("main", main, controller, fund, payer));
+  assert.throws(() => browserRecord("main", main.slice(1), controller, fund, payer, supplier));
+  const voided = browserRecord("concentrated", subset("concentrated"), controller, fund, payer);
+  assert.equal(voided.dispatch, rows.at(-1)?.hash);
+  assert(!("supplier" in voided) && !("payments" in voided));
+});
 const position = { blockNumber: BigInt(row.block), blockHash: hash(500), transactionIndex: 0 };
 const parties = { from: registrar, to: controller };
 const tx = { ...position, ...parties, hash: row.hash, chainId: 97, value: 0n };
