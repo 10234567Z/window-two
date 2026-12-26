@@ -20,11 +20,21 @@ function clock(seconds: number) {
 export default function Player() {
   const video = useRef<HTMLVideoElement>(null);
   const [current, setCurrent] = useState(0);
-  const [failed, setFailed] = useState(false);
+  const [playback, setPlayback] = useState<"static" | "ready" | "failed">("static");
+  const [captionError, setCaptionError] = useState(false);
 
   useEffect(() => {
-    // A failed metadata request can fire the media error before hydration.
-    if (video.current?.error) setFailed(true);
+    // The video or its caption track can fail before the page becomes interactive.
+    const player = video.current;
+    if (!player) return;
+    setPlayback(player.error ? "failed" : "ready");
+    const track = player.querySelector("track");
+    if (!track) return;
+    // Track errors don't bubble to the video element.
+    const onError = () => setCaptionError(true);
+    track.addEventListener("error", onError);
+    if (track.readyState === HTMLTrackElement.ERROR) onError();
+    return () => track.removeEventListener("error", onError);
   }, []);
 
   function playFrom(at: number) {
@@ -56,7 +66,7 @@ export default function Player() {
             playsInline
             preload="metadata"
             onError={({ currentTarget }) => {
-              if (currentTarget.error) setFailed(true);
+              if (currentTarget.error) setPlayback("failed");
             }}
             onTimeUpdate={({ currentTarget }) => {
               const at = currentTarget.currentTime;
@@ -70,7 +80,11 @@ export default function Player() {
           >
             <track kind="captions" src={captions} srcLang="en" label="English" default />
           </video>
-          {failed && <p role="alert">Playback unavailable. Download the MP4 to watch offline.</p>}
+          {playback === "failed" ? (
+            <p role="alert">Playback unavailable. Download the MP4 to watch offline.</p>
+          ) : captionError ? (
+            <p role="alert">Captions didn’t load. Download the MP4 for English subtitles.</p>
+          ) : null}
           <div className={styles.actions}>
             <span className={styles.time}>{clock(Math.round(timing.seconds))}</span>
             <a href={film} download="window-two.mp4">
@@ -87,8 +101,8 @@ export default function Player() {
               <li key={at}>
                 <button
                   type="button"
-                  disabled={failed}
-                  aria-current={!failed && current === i ? "step" : undefined}
+                  disabled={playback !== "ready"}
+                  aria-current={playback === "ready" && current === i ? "step" : undefined}
                   onClick={() => playFrom(at)}
                 >
                   <span className="srOnly">Play from </span>

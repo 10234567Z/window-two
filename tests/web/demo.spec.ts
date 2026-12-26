@@ -4,6 +4,7 @@ import timing from "../../apps/web/app/demo/timing.json" with { type: "json" };
 import { expect, test } from "./fixtures";
 
 const film = `/window-two/film/window-two.mp4?v=${timing.sha256.video.slice(0, 12)}`;
+const captions = `/window-two/film/window-two.vtt?v=${timing.sha256.captions.slice(0, 12)}`;
 
 async function expectDemoOnly(page: Page) {
   const main = page.getByRole("main");
@@ -76,10 +77,7 @@ test("cold load presents a paused, captioned film with local media and links", a
   await expect(video).toHaveJSProperty("paused", true);
   await expect(video).toHaveJSProperty("currentTime", 0);
   const english = video.locator('track[kind="captions"][srclang="en"]');
-  await expect(english).toHaveAttribute(
-    "src",
-    `/window-two/film/window-two.vtt?v=${timing.sha256.captions.slice(0, 12)}`,
-  );
+  await expect(english).toHaveAttribute("src", captions);
   await expect
     .poll(() =>
       english.evaluate(({ track }: HTMLTrackElement) => ({
@@ -93,6 +91,7 @@ test("cold load presents a paused, captioned film with local media and links", a
     "/window-two/",
   );
   await expectDemoOnly(page);
+  await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
   const scan = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(scan.violations).toEqual([]);
 
@@ -108,6 +107,7 @@ test.describe("static demo", () => {
   test("the native player, captions and links work without scripts", async ({ page }) => {
     await page.goto("demo/");
     await expectDemoOnly(page);
+    await expect(page.locator("main button:disabled")).toHaveCount(timing.chapters.length);
     const video = page.locator("video");
     await expect(video).toHaveAttribute("src", film);
     await expect(video.locator('track[kind="captions"][srclang="en"][default]')).toHaveCount(1);
@@ -130,6 +130,26 @@ test("failed playback offers the MP4 download and disables chapter jumps", async
   const chapters = page.getByRole("region", { name: "Chapters" });
   await expect(chapters.locator("button:disabled")).toHaveCount(timing.chapters.length);
   await expect(chapters.locator("[aria-current]")).toHaveCount(0);
+});
+
+test("missing web captions leave the video playable and point to the subtitled MP4", async ({
+  page,
+}) => {
+  await page.route(
+    (url) => url.pathname + url.search === captions,
+    async (route) => {
+      // A slow caption request can fail after the player is interactive.
+      await page.locator("main button:enabled").first().waitFor();
+      await route.abort();
+    },
+  );
+  await page.goto("demo/");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "Download the MP4 for English subtitles",
+  );
+  await expectDemoOnly(page);
+  await page.getByRole("region", { name: "Chapters" }).getByRole("button").nth(2).click();
+  await expectPlayingFrom(page.locator("video"), timing.chapters[2].at);
 });
 
 test("chapter jumps play the matching English captions and track native seeks", async ({

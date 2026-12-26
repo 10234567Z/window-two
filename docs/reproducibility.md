@@ -52,9 +52,9 @@ sizes, build-machine paths and identical license text. It verifies the media che
 MP4 fast start and duration, chapter labels and times, and caption coverage and reading speed.
 It also rejects links to `/demo/` from product pages.
 The [browser tests](../tests/web/) serve that export at `http://127.0.0.1:4187/window-two/`
-and exercise playback, chapter taps, captions, the MP4 download fallback, wallet flows with fixtures
-and axe accessibility checks. They also check that the transcript and supplier transaction explanation
-stay off the demo page even when the video fails to load.
+and exercise playback, chapter taps, captions, wallet flows with fixtures and axe accessibility
+checks. They check native playback without scripts and the download fallback for video or caption
+failures. The transcript and supplier transaction explanation stay off the demo page in each case.
 
 The optional [CI workflow](ci.yml) runs these checks on pull requests, pushes
 to `main` and manual runs when installed at `.github/workflows/ci.yml`. It has
