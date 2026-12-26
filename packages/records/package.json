@@ -4,6 +4,7 @@
   "type": "module",
   "exports": "./src/index.ts",
   "scripts": {
+    "smoke": "tsx test/smoke.ts",
     "test": "tsx --test test/*.test.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
