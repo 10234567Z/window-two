@@ -13,6 +13,27 @@ import {
 import { type Book } from "../src/accounts.ts";
 import { checkFigures } from "../src/reconcile.ts";
 import { parse } from "../src/options.ts";
+import { discloseTestReceipt } from "../src/disclose.ts";
+import type { Participants } from "../src/accounts.ts";
+
+test("permanent supplier disclosure is separate from every normal stage and accepts no external target", async () => {
+  const permission = "--publish-synthetic-receipt";
+  const live = "--broadcast-97";
+  const ok = ["disclose", "main", live, permission];
+  for (const args of [
+    ["disclose", "main"],
+    ["disclose", "control", permission],
+    ["disclose", "main", live],
+    ["disclose", "concentrated", live, permission],
+    ["run", "main", "close", live, permission],
+    [...ok, "0x123"],
+    [...ok, live],
+    ["disclose", "__proto__", live, permission],
+  ])
+    assert.throws(() => parse(args));
+  assert.deepEqual(parse(ok), { command: "disclose", book: "main", publish: true });
+  await assert.rejects(discloseTestReceipt({} as Participants, "main", false), /explicit consent/);
+});
 
 function sample(book: Book, n: number) {
   const address = (i: number): Address => toHex(i, { size: 20 });

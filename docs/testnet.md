@@ -62,4 +62,16 @@ The concentrated order must void at dispatch and restore all four inventories. T
 - Check the original hash on [BscScan testnet](https://testnet.bscscan.com/). Rerun the same stage after a successful transaction or a temporary read failure. The runner reopens each receipt and checks the canonical transaction position. A slow decryption is a read retry.
 - A missing or reverted journaled transaction stops the run. Review the nonce and chain history. Never delete an entry merely to make a payment retry. A crash can leave `executing-97.lock`; check the recorded PID and outstanding transactions before removing a stale lock.
 - Do not interact with these orders from another signer while the runner operates. If another party has already advanced a permissionless phase, inspect it on the web board before deciding how to continue.
-- `close` checks the dedicated wallet balances assuming no unrelated transfers. The testnet script has no public transfer-disclosure step. The sealed admission result is publicly decryptable by design.
+- `close` checks the dedicated wallet balances assuming no unrelated transfers. All normal stages keep transfer amounts encrypted. The sealed admission result is publicly decryptable by design.
+
+## Optional publication of a synthetic supplier receipt
+
+**Permanent disclosure.** Skip this step for any confidential use. It makes a single synthetic transfer amount readable by everyone and may reveal information about the buyer’s credit. The first call granting public access is already irreversible, even if publication of the proof later fails. The web payment flow never calls it.
+
+For an independently verifiable test vector, after `close`, the operator of both disposable test wallets can opt in:
+
+```sh
+npm run testnet -- disclose main --broadcast-97 --publish-synthetic-receipt
+```
+
+Use `control` to publish the other test receipt separately. The [command](../packages/operator/src/disclose.ts) only accepts these two named fixtures. It rechecks the order, outstanding credit, transfer parties, supplier read and exact test outcome. The registrar can transfer `0.00015` tBNB to the corresponding supplier wallet for gas. That wallet requests public decryption of **only the supplier transfer handle**, then submits the signed result to the wrapper. Anyone can compare the wrapper’s `AmountDisclosed` event with the handle in the original `ConfidentialTransfer`. The statement, claim, order allocation and wallet balance handles are separate.

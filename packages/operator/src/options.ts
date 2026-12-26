@@ -3,12 +3,14 @@ import { stages, type Options, type Stage } from "./run.ts";
 
 export const usage = `npm run testnet -- init | status | check BOOK
 npm run testnet -- run BOOK STAGE [--broadcast-97] [--allow-zero-payment]
+npm run testnet -- disclose main|control --broadcast-97 --publish-synthetic-receipt
 BOOK: main, control or concentrated
 STAGE: ${stages.join(", ")} (concentrated ends at dispatch)`;
 
 type Command =
   | { command: "init" | "status" }
   | { command: "check"; book: Book }
+  | { command: "disclose"; book: "main" | "control"; publish: true }
   | { command: "run"; options: Options };
 
 export function parse(args: string[]): Command {
@@ -17,6 +19,14 @@ export function parse(args: string[]): Command {
   if (!Object.hasOwn(books, name)) throw Error(usage);
   const book = name as Book;
   if (command === "check" && args.length === 2) return { command, book };
+  if (
+    command === "disclose" &&
+    (book === "main" || book === "control") &&
+    args.length === 4 &&
+    stage === "--broadcast-97" &&
+    flags[0] === "--publish-synthetic-receipt"
+  )
+    return { command, book, publish: true };
   if (
     command !== "run" ||
     !stages.includes(stage as Stage) ||

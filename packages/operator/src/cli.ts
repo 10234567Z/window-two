@@ -4,6 +4,7 @@ import { lock } from "./journal.ts";
 import { parse } from "./options.ts";
 import { reconcile, checkAccess } from "./reconcile.ts";
 import { run, status } from "./run.ts";
+import { discloseTestReceipt } from "./disclose.ts";
 
 async function main() {
   process.umask(0o077);
@@ -13,10 +14,15 @@ async function main() {
     return;
   }
   const people = new Participants(network());
-  const release = action.command === "run" && action.options.broadcast ? lock() : undefined;
+  const release =
+    action.command === "disclose" || (action.command === "run" && action.options.broadcast)
+      ? lock()
+      : undefined;
   try {
     if (action.command === "status") await status(people);
     if (action.command === "run") await run(people, action.options);
+    if (action.command === "disclose")
+      await discloseTestReceipt(people, action.book, action.publish);
     if (action.command === "check") {
       const { data } = await reconcile(people, action.book);
       await checkAccess(people, action.book, data);
