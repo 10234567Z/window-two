@@ -90,18 +90,31 @@ test("pending hash survives reload and excludes another payment even after a fai
   const review = page.getByRole("button", { name: "Review payment" });
   const check = page.getByRole("button", { name: "Check submitted transaction" });
   await expect(check).toBeEnabled();
+  await expect(page.getByText(/check the replacement in wallet history/)).toBeVisible();
   await expect(review).toBeDisabled();
   await expect(page.getByRole("link", { name: "Receipt", exact: true })).toHaveAttribute(
     "href",
     `https://testnet.bscscan.com/tx/${hash}`,
   );
+  let result: unknown = null;
   await page.route("https://bsc-testnet-dataseed.bnbchain.org/", async (route) => {
     const { method, id, params } = route.request().postDataJSON();
     if (method !== "eth_getTransactionReceipt") return route.fallback();
     expect(params).toEqual([hash]);
-    await route.fulfill({ json: { jsonrpc: "2.0", id, result: null } });
+    await route.fulfill({ json: { jsonrpc: "2.0", id, result } });
   });
   await check.click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Confirmation is pending");
+  // A receipt for a different hash cannot prove a speed-up after reload.
+  result = {
+    transactionHash: "0x" + "b".repeat(64),
+    from: address(1),
+    status: "0x1",
+    blockNumber: "0xfe",
+    logs: [],
+  };
+  await check.click();
+  await expect(check).toBeEnabled();
   await expect(page.getByRole("main").getByRole("alert")).toContainText("Confirmation is pending");
   await expect(review).toBeDisabled();
   expect(await page.evaluate((key) => sessionStorage.getItem(key), key)).toBe(hash);

@@ -47,7 +47,8 @@ export function useTransaction(scope: string) {
   const report = useCallback(
     (event: Progress) => {
       if (event.stage === "mining") remember(key, event.hash);
-      if (event.stage === "confirmed" || event.stage === "reverted") remember(key);
+      if (event.stage === "confirmed" || event.stage === "reverted" || event.stage === "replaced")
+        remember(key);
       if (live.current) setProgress(event);
     },
     [key],
@@ -95,8 +96,12 @@ export function useTransaction(scope: string) {
         client.getBlockNumber({ cacheTime: 0 }),
       ]);
       if (
-        receipt.transactionHash !== pending ||
+        txId(receipt.transactionHash) !== pending ||
         !isAddressEqual(receipt.from, account.from) ||
+        (receipt.status !== "success" && receipt.status !== "reverted") ||
+        typeof receipt.blockNumber !== "bigint" ||
+        typeof head !== "bigint" ||
+        receipt.blockNumber <= 0n ||
         receipt.blockNumber >= head
       )
         throw Error("Wait for two confirmations.");

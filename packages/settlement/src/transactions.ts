@@ -5,11 +5,14 @@ import {
   type Address,
   type Hex,
   type PublicClient,
+  type ReplacementReturnType,
+  type Transaction,
+  type TransactionReceipt,
   type WalletClient,
 } from "viem";
 import { bscTestnet } from "viem/chains";
 import type { FheSession } from "@window-two/fhe/browser";
-import { address, assertChain, distinct } from "./network.ts";
+import { address, assertChain, distinct, txId } from "./network.ts";
 import {
   assetAbi,
   balance,
@@ -26,7 +29,8 @@ import { INVENTORY, snapshot, validateFunding, type Snapshot } from "./order.ts"
 
 export type Call = { to?: Address; data: Hex };
 export type Progress =
-  { stage: "checking" | "signing" } | { stage: "mining" | "confirmed" | "reverted"; hash: Hex };
+  | { stage: "checking" | "signing" }
+  | { stage: "mining" | "confirmed" | "reverted" | "replaced"; hash: Hex };
 export type Sender = { client: PublicClient; wallet: WalletClient; from: Address };
 
 export async function assertSigner({ client, wallet, from }: Sender) {
@@ -46,6 +50,90 @@ export async function assertSigner({ client, wallet, from }: Sender) {
     throw Error("Account or network changed. Reconnect on BSC testnet.");
 }
 
+function sameDestination(a: Address | null, b: Address | null) {
+  return a === null || b === null ? a === b : isAddressEqual(a, b);
+}
+
+function matchesCall(tx: Transaction, call: Call) {
+  return (
+    sameDestination(tx.to, call.to ?? null) &&
+    tx.input.toLowerCase() === call.data.toLowerCase() &&
+    tx.value === 0n
+  );
+}
+
+// A replacement label alone cannot establish what executed. Bind the original
+// wallet hash to its nonce and check the actual transaction in the canonical block.
+async function verifyReplacement(
+  { client, from }: Sender,
+  call: Call,
+  hash: Hex,
+  receipt: TransactionReceipt,
+  replacement?: ReplacementReturnType,
+) {
+  const uncertain = "Replacement unverified. Check wallet history before sending anything else.";
+  if (!replacement) throw Error(uncertain);
+  const {
+    replacedTransaction: original,
+    transaction: next,
+    transactionReceipt: seen,
+  } = replacement;
+  const mined = txId(receipt.transactionHash);
+  if (
+    typeof receipt.blockNumber !== "bigint" ||
+    receipt.blockNumber <= 0n ||
+    !Number.isSafeInteger(receipt.transactionIndex) ||
+    receipt.transactionIndex < 0 ||
+    txId(original.hash) !== txId(hash) ||
+    !isAddressEqual(original.from, from) ||
+    !Number.isSafeInteger(original.nonce) ||
+    original.nonce < 0 ||
+    !matchesCall(original, call) ||
+    txId(next.hash) !== mined ||
+    !isAddressEqual(next.from, from) ||
+    next.nonce !== original.nonce ||
+    !sameDestination(next.to, receipt.to) ||
+    next.blockHash !== receipt.blockHash ||
+    next.blockNumber !== receipt.blockNumber ||
+    next.transactionIndex !== receipt.transactionIndex ||
+    txId(seen.transactionHash) !== mined ||
+    seen.blockHash !== receipt.blockHash ||
+    seen.blockNumber !== receipt.blockNumber ||
+    seen.transactionIndex !== receipt.transactionIndex ||
+    seen.status !== receipt.status ||
+    !isAddressEqual(seen.from, from) ||
+    !sameDestination(seen.to, receipt.to)
+  )
+    throw Error(uncertain);
+
+  const [block, head] = await Promise.all([
+    client.getBlock({ blockNumber: receipt.blockNumber, includeTransactions: true }),
+    client.getBlockNumber({ cacheTime: 0 }),
+    assertChain(client),
+  ]);
+  const actual = block.transactions[receipt.transactionIndex];
+  if (
+    typeof head !== "bigint" ||
+    head <= receipt.blockNumber ||
+    block.number !== receipt.blockNumber ||
+    !block.hash ||
+    txId(block.hash) !== txId(receipt.blockHash) ||
+    !actual ||
+    txId(actual.hash) !== mined ||
+    !isAddressEqual(actual.from, from) ||
+    actual.nonce !== original.nonce ||
+    !sameDestination(actual.to, next.to) ||
+    typeof actual.value !== "bigint" ||
+    actual.value !== next.value ||
+    !/^0x(?:[\da-f]{2})*$/i.test(actual.input) ||
+    actual.input.toLowerCase() !== next.input.toLowerCase()
+  )
+    throw Error(uncertain);
+  if (!matchesCall(actual, call)) return false;
+  if (replacement.reason !== "repriced") throw Error(uncertain);
+  return true;
+}
+
 /** One submission. A slow receipt is a pending transaction; never automatically resend. */
 export async function send(sender: Sender, call: Call, progress?: (event: Progress) => void) {
   progress?.({ stage: "checking" });
@@ -63,29 +151,48 @@ export async function send(sender: Sender, call: Call, progress?: (event: Progre
   if (funds < gas * gasPrice) throw Error("This wallet needs more tBNB for gas.");
   await assertSigner(sender);
   progress?.({ stage: "signing" });
+  const submitted = { to: call.to, data: call.data };
   const hash = await wallet.sendTransaction({
     account: wallet.account!,
     chain: bscTestnet,
-    to: call.to ?? null,
-    data: call.data,
+    to: submitted.to ?? null,
+    data: submitted.data,
     value: 0n,
     gas,
     gasPrice,
     type: "legacy",
   });
   progress?.({ stage: "mining", hash });
+  let replacement: ReplacementReturnType | undefined;
   const receipt = await client.waitForTransactionReceipt({
     hash,
     confirmations: 2,
     timeout: 100_000,
+    onReplaced: (event) => {
+      replacement = event;
+    },
   });
-  if (receipt.transactionHash.toLowerCase() !== hash.toLowerCase())
-    throw Error("The wallet replaced this transaction. Verify the new hash before continuing.");
-  if (receipt.status !== "success") {
-    progress?.({ stage: "reverted", hash });
+  const mined = txId(receipt.transactionHash);
+  if (
+    !isAddressEqual(receipt.from, from) ||
+    (receipt.status !== "success" && receipt.status !== "reverted") ||
+    (replacement && mined === txId(hash))
+  )
+    throw Error("Receipt unverified. Check wallet history before sending anything else.");
+  if (
+    mined !== txId(hash) &&
+    !(await verifyReplacement(sender, submitted, hash, receipt, replacement))
+  ) {
+    progress?.({ stage: "replaced", hash: mined });
+    throw Error(
+      "A cancellation or different transaction confirmed. The original call did not run. Review the replacement receipt.",
+    );
+  }
+  if (receipt.status === "reverted") {
+    progress?.({ stage: "reverted", hash: mined });
     throw Error("Transaction reverted. Check the receipt before trying again.");
   }
-  progress?.({ stage: "confirmed", hash });
+  progress?.({ stage: "confirmed", hash: mined });
   return receipt;
 }
 

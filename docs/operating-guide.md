@@ -84,6 +84,10 @@ The [receipt check](../packages/receipt/src/index.ts) verifies token movement on
 
 ## Recovery and independent checks
 
+Keep the tab open during a wallet speed-up. After two confirmations the app can follow a replacement with the same sender, nonce, destination (including contract creation), calldata and value. Save the **mined** hash for the order or payment. If a cancellation or different call confirms, the receipt link points to that replacement. Review its effects and refresh before deciding whether to sign again.
+
+After a reload or timeout, **Check submitted transaction** checks only the original hash. The tab saves no call details. If that hash never confirms, the form stays locked. Find the same sender and nonce in wallet history and the testnet explorer. Check the mined call, receipt and resulting order or payment independently. Only after resolving the outcome, close the pending tab and reopen the app in a fresh tab. Never resend to resolve an unknown outcome.
+
 | Symptom                                      | Action                                                                                                                                                                                                                          |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Confirmation delayed                         | Save the hash. Use **Check submitted transaction** in the same account and tab. Check wallet history and explorer for replacements or reverts. Resolve the original outcome before signing again.                               |

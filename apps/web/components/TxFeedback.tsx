@@ -20,15 +20,21 @@ export function TxFeedback({
         success={tx.confirmed ? children : undefined}
       />
       {tx.pending && (
-        <button
-          className="button secondary sm"
-          type="button"
-          onClick={async () => {
-            if (await tx.recover()) onRecovered?.();
-          }}
-        >
-          Check submitted transaction
-        </button>
+        <>
+          <p>
+            This check follows only the saved hash. If you sped up or canceled in your wallet, check
+            the replacement in wallet history and the explorer before signing again.
+          </p>
+          <button
+            className="button secondary sm"
+            type="button"
+            onClick={async () => {
+              if (await tx.recover()) onRecovered?.();
+            }}
+          >
+            Check submitted transaction
+          </button>
+        </>
       )}
     </>
   );
