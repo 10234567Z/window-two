@@ -11,9 +11,32 @@ import {
 } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { bscTestnet, sepolia } from "viem/chains";
+import { NotEntitledError } from "@zama-fhe/sdk";
+import { isAccessDenial } from "../src/browser.ts";
 import { createSession } from "../src/node.ts";
 
 const contract = "0xbD875FBC6048461f703691793049Da082CeF9e78";
+
+test("an access denial must identify this exact reader, contract and handle", async () => {
+  const expected = {
+    account: privateKeyToAccount(generatePrivateKey()).address,
+    contractAddress: contract,
+    encryptedValue: zeroHash,
+  } as const;
+  const denied = new NotEntitledError(expected);
+  assert.ok(await isAccessDenial(denied, expected));
+  for (const other of [
+    { account: zeroAddress },
+    { contractAddress: zeroAddress },
+    { encryptedValue: "0x01" },
+  ])
+    assert.equal(
+      await isAccessDenial(new NotEntitledError({ ...expected, ...other }), expected),
+      false,
+    );
+  for (const error of [new Error(denied.message), new Error("Timeout"), { ...denied }, undefined])
+    assert.equal(await isAccessDenial(error, expected), false);
+});
 
 // Offline tests allow only client identity reads. No SDK operations are simulated.
 function fixture() {
