@@ -1,4 +1,6 @@
 import {
+  createWalletClient,
+  custom,
   decodeFunctionResult,
   encodeFunctionData,
   getContractAddress,
@@ -9,12 +11,23 @@ import {
   type Hex,
   type PublicClient,
 } from "viem";
+import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
+import { bscTestnet } from "viem/chains";
 import { abi } from "./generated/abi.ts";
 import { deployment, roster } from "./identity.ts";
 import { assertChain } from "./network.ts";
 
 export type Cipher = { handle: Hex; proof: Hex };
 export type Reservation = Cipher & { holder: Address };
+
+/** One disposable identity. Sign locally and use the public client's fallbacks for chain checks only. */
+export function trialWallet(client: PublicClient) {
+  return createWalletClient({
+    account: privateKeyToAccount(generatePrivateKey()),
+    chain: bscTestnet,
+    transport: custom(client, { retryCount: 0, methods: { include: ["eth_chainId"] } }),
+  });
+}
 
 /**
  * Test a real proof against the current host, without submitting transactions.

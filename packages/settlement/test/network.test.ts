@@ -8,6 +8,7 @@ import {
   type PublicRpcSchema,
 } from "viem";
 import { network, RPCS } from "../src/network.ts";
+import { trialWallet } from "../src/preflight.ts";
 import { WRAPPER } from "../src/token.ts";
 
 const hash = toHex(1, { size: 32 });
@@ -117,4 +118,24 @@ test("a lost broadcast response never sends the signed transaction to another no
   });
   await assert.rejects(network().sendRawTransaction({ serializedTransaction: "0x1234" }));
   assert.deepEqual(calls, [{ url: urls[0], method: "eth_sendRawTransaction", params: ["0x1234"] }]);
+});
+
+test("disposable wallets share chain checks and cannot broadcast through their transport", async (t) => {
+  const calls = providers(t, (i, id) => {
+    if (!i) throw new TypeError("Primary unavailable");
+    return ok(id, "0x61");
+  });
+  const client = network();
+  const wallet = trialWallet(client);
+  assert.notEqual(wallet.account.address, trialWallet(client).account.address);
+  assert.deepEqual(await wallet.getAddresses(), [wallet.account.address]);
+  assert.equal(await wallet.getChainId(), 97);
+  await assert.rejects(wallet.request({ method: "eth_sendRawTransaction", params: ["0x1234"] }));
+  assert.deepEqual(
+    calls.map(({ url, method }) => [url, method]),
+    [
+      [urls[0], "eth_chainId"],
+      [urls[1], "eth_chainId"],
+    ],
+  );
 });

@@ -1,9 +1,6 @@
-import { createWalletClient, getContractAddress, http, size, type PublicClient } from "viem";
-import { bscTestnet } from "viem/chains";
-import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
+import { getContractAddress, size, type PublicClient } from "viem";
 import { createSession } from "@window-two/fhe/browser";
-import { checkIntake, type Reservation } from "@window-two/settlement/preflight";
-import { RPCS } from "@window-two/settlement/network";
+import { checkIntake, trialWallet, type Reservation } from "@window-two/settlement/preflight";
 import { requireToken } from "@window-two/settlement/token";
 
 export async function trial(
@@ -13,31 +10,22 @@ export async function trial(
   signal: AbortSignal,
 ) {
   // Ephemeral identities only. No wallet connection, account persistence or submission.
-  const make = () => privateKeyToAccount(generatePrivateKey());
-  const registrar = make().address;
-  const accounts = [make(), make(), make(), make()];
-  const holders = accounts.map((a) => a.address);
+  const registrar = trialWallet(client).account.address;
+  const wallets = Array.from({ length: 4 }, () => trialWallet(client));
+  const holders = wallets.map((wallet) => wallet.account.address);
   const controller = getContractAddress({ from: registrar, nonce: 0n });
   report("Checking the BSC testnet token and privacy settings…");
   const { blockNumber } = await requireToken(client, [registrar, ...holders]);
   const entries: Reservation[] = [];
   for (const [i, value] of values.entries()) {
     signal.throwIfAborted();
-    const account = accounts[i];
     report(`Encrypting instruction ${i + 1} of ${values.length} and requesting its proof…`);
-    const session = await createSession(
-      client,
-      createWalletClient({
-        account,
-        chain: bscTestnet,
-        transport: http(RPCS[0]),
-      }),
-    );
+    const session = await createSession(client, wallets[i]);
     const stop = () => session.destroy();
     try {
       signal.throwIfAborted();
       signal.addEventListener("abort", stop, { once: true });
-      entries.push({ holder: account.address, ...(await session.encrypt64(controller, value)) });
+      entries.push({ holder: holders[i], ...(await session.encrypt64(controller, value)) });
     } finally {
       signal.removeEventListener("abort", stop);
       session.destroy();

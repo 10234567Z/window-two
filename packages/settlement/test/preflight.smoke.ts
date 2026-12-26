@@ -1,29 +1,23 @@
-import { createWalletClient, getContractAddress, http } from "viem";
-import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
-import { bscTestnet } from "viem/chains";
+import { getContractAddress } from "viem";
 import { createSession } from "@window-two/fhe/node";
 import { ORDERS } from "@window-two/ledger/examples";
-import { network, RPCS } from "../src/network.ts";
-import { checkIntake, type Reservation } from "../src/preflight.ts";
+import { network } from "../src/network.ts";
+import { checkIntake, trialWallet, type Reservation } from "../src/preflight.ts";
 import { requireToken } from "../src/token.ts";
 
 const client = network();
-const account = () => privateKeyToAccount(generatePrivateKey());
-const registrar = account().address;
-const holders = [account(), account(), account(), account()];
-const roster = holders.map((holder) => holder.address);
+const registrar = trialWallet(client).account.address;
+const wallets = Array.from({ length: 4 }, () => trialWallet(client));
+const roster = wallets.map((wallet) => wallet.account.address);
 const { blockNumber } = await requireToken(client, [registrar, ...roster]);
 const controller = getContractAddress({ from: registrar, nonce: 0n });
 const entries: Reservation[] = [];
 console.log("BSC testnet · token configuration checked at", blockNumber.toString());
-for (const [i, user] of holders.entries()) {
-  const session = await createSession(
-    client,
-    createWalletClient({ chain: bscTestnet, transport: http(RPCS[0]), account: user }),
-  );
+for (const [i, wallet] of wallets.entries()) {
+  const session = await createSession(client, wallet);
   try {
     const proof = await session.encrypt64(controller, ORDERS.main[i]);
-    entries.push({ holder: user.address, ...proof });
+    entries.push({ holder: wallet.account.address, ...proof });
   } finally {
     session.destroy();
   }

@@ -1,15 +1,14 @@
-import { createWalletClient, http, isAddressEqual, type PublicClient } from "viem";
-import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
-import { bscTestnet } from "viem/chains";
+import { isAddressEqual, type PublicClient } from "viem";
 import { createSession, isAccessDenial } from "@window-two/fhe/browser";
 import { identify, reservationAccess, snapshot } from "@window-two/settlement";
-import { RPCS } from "@window-two/settlement/network";
+import { trialWallet } from "@window-two/settlement/preflight";
 import { examples } from "./orders";
 
 // A fixed, synthetic reservation on the published test order. No user-supplied
 // target, existing wallet, persistent signing key, or transaction submission.
 export async function checkReader(client: PublicClient, signal: AbortSignal) {
-  const account = privateKeyToAccount(generatePrivateKey());
+  const wallet = trialWallet(client);
+  const { account } = wallet;
   const order = await identify(client, examples.main.creation);
   const data = await snapshot(client, order);
   const access = await reservationAccess(client, data, order.holders[0], account.address);
@@ -25,7 +24,6 @@ export async function checkReader(client: PublicClient, signal: AbortSignal) {
   )
     throw Error("The reservation permissions differ from the original test. Check the order.");
   signal.throwIfAborted();
-  const wallet = createWalletClient({ account, chain: bscTestnet, transport: http(RPCS[0]) });
   const session = await createSession(client, wallet);
   const cancel = () => session.destroy();
   try {
