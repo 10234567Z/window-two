@@ -1,5 +1,21 @@
 import { expect, test } from "./fixtures";
 
+test("order labels fit inside their buttons on narrow screens", async ({ page }) => {
+  await page.goto("evidence/");
+  const options = page.getByRole("group", { name: "Test order" }).getByRole("button");
+  await expect(options).toHaveCount(3);
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 740 });
+    const overflow = await options.evaluateAll((buttons) =>
+      buttons
+        .filter((button) => button.scrollWidth > button.clientWidth)
+        .map((button) => button.textContent),
+    );
+    expect(overflow, `Order labels at ${width}px`).toEqual([]);
+  }
+});
+
 test("evidence has no default verdict and all three order invitations work", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("evidence/");

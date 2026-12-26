@@ -275,6 +275,7 @@
   .orderLinks {
     padding: 6px 9px;
     column-gap: 2px;
+    flex-wrap: nowrap;
   }
   .orderLinks a {
     font-size: 14px;

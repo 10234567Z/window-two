@@ -598,7 +598,8 @@ code,
     width: 100%;
   }
   .tabs button {
-    flex: 1;
-    padding: 10px 9px;
+    flex: 1 1 auto;
+    min-width: min-content;
+    padding: 10px 5px;
   }
 }
