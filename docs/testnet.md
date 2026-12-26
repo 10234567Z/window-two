@@ -43,7 +43,7 @@ Each stage includes the earlier steps, so `run main close` can also run the comp
 | `monday`   | Fund and allocate the remaining shares on the same order.                                                                                       |
 | `close`    | Claim the remaining credits, check a repeat claim for zero, compare wallet balances and reconcile.                                              |
 
-`check` is intended for completed allocation checkpoints and verified voids. A partially allocated payment has distinct public and private states. Finish both allocation steps before reconciling. The check compares the public mock fund, treasury receipts, private allocations, outstanding credit and actual claims against the integer ledger. It also compares holder 1’s direct read with the registrar’s statement. The supplier transfer has a separate receipt.
+`check` is intended for completed allocation checkpoints and verified voids. A partially allocated payment has distinct public and private states. Finish both allocation steps before reconciling. The check compares the public mock fund, mint receipts and private allocations against the integer ledger. It checks that each holder’s unpaid credit plus cumulative receipts equals their entitlement, and compares holder 1’s direct read with the registrar’s statement. The `run` stages separately open the individual claim and supplier transfer receipts.
 
 ### Concentration and payment controls
 
