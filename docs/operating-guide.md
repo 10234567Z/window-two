@@ -53,7 +53,9 @@ At **4 / 4**, refresh and select **Seal order**. Sealing permanently permits pub
 
 Use **Reconcile holder** and **Decrypt statement** for each submitted slot. Verify each installment’s sold shares and credited cash sum to its public amounts. The board reads a block snapshot; compare the displayed block numbers and repeat reads if another transaction intervenes.
 
-Under **Installments**, choose **Verify mints** as registrar. This opens the controller’s `fills(i).wrapped` handles for the visible page and compares each exact minted amount with the USDCMock that funded it. Review **Older** pages separately for more than eight installments. A mismatch or failed read calls for investigation before further funding. The check neither pauses the contract nor proves the wrapper’s solvency.
+Under **Installments**, anyone can choose **Verify backing** on a payment. The app locates its `Funded` event and [checks the receipt](../packages/settlement/src/backing.ts). It matches the three USDCMock transfers, the confidential mint to the controller, the wrap event and the installment’s recorded handle. It checks the wrapper implementation at the end of that block. A pruned node or limited log search can interrupt verification. Retry, or enter the transaction hash for **Fund installment** if the search failed. The RPC supplies block and receipt data.
+
+As registrar, choose **Verify mints**. This opens the controller’s `fills(i).wrapped` handles for the visible page and compares each exact minted amount with the USDCMock that funded it. Review **Older** pages separately for more than eight installments. A mismatch or failed read calls for investigation before further funding. The check neither pauses the contract nor proves the wrapper’s solvency.
 
 ## 5. Holder: claim and pay
 

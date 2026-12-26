@@ -112,6 +112,15 @@
   margin-top: 12px;
   font-variant-numeric: tabular-nums;
 }
+.backing {
+  margin-top: 16px;
+  display: grid;
+  gap: 12px;
+  font-size: 14px;
+}
+.backing summary {
+  padding-block: 4px;
+}
 .fill + .fill {
   border-top: 1px solid var(--stroke);
   padding-top: 16px;

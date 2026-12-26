@@ -5,6 +5,7 @@ import { verifyMints, type Installment, type Snapshot } from "@window-two/settle
 import { Notice } from "@/components/ui";
 import { compact, message, utc } from "@/lib/human";
 import type { Wallet } from "@/lib/wallet";
+import { BackingCheck } from "./BackingCheck";
 import styles from "./orders.module.css";
 
 type Props = {
@@ -109,6 +110,7 @@ export function InstallmentMints({ registrar, data, rows, end, disabled }: Props
                 <dd>{formatUnits6(row.cash)}</dd>
               </div>
             </dl>
+            <BackingCheck data={data} row={row} disabled={disabled} />
             {mint && mint.index === row.index && (
               <div
                 className={`status ${styles.mintResult} ${mint.matches ? "" : "error"}`}
