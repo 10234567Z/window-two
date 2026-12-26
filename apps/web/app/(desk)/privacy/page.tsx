@@ -11,22 +11,22 @@ const visibility = [
   [
     KeyRound,
     "Holder",
-    "Your instruction, remaining shares, each allocation and the total paid to you.",
+    "You can see how many shares you reserved, how many remain, your share of each installment and how much you’ve collected.",
   ],
   [
     FileCheck2,
     "Registrar",
-    "Each holder’s statement and the fund’s mint receipt. Check the registrar before you join.",
+    "The registrar can read every holder’s statement and the fund’s mint receipt. Check who the registrar is before you join.",
   ],
   [
     ShieldCheck,
     "Supplier",
-    "The amount received from the buyer. The supplier gets no access to the buyer’s fund statement.",
+    "The supplier can see how much they received. The payment gives them no access to the buyer’s fund statement.",
   ],
   [
     Globe,
     "Public",
-    "Addresses, timing, gas, a qualifying total or zero, and each installment’s aggregate shares and cash.",
+    "Anyone can see addresses, timing, gas used, the order total or zero, and the total shares and cash for each installment.",
   ],
 ] as const;
 
@@ -34,8 +34,8 @@ export default function Privacy() {
   return (
     <>
       <PageTitle section="Privacy & access" title="Check your privacy">
-        Try a private instruction with a temporary test identity. See what the network accepts and
-        who can read a funded order.
+        Practice encrypting the number of shares you want to sell. You don’t need a wallet. This
+        test places no order and moves no money.
       </PageTitle>
       <div className="twoCol">
         <Preflight />
@@ -57,16 +57,16 @@ export default function Privacy() {
         <h2>Before you reserve</h2>
         <div className="column">
           <details open>
-            <summary>How does the order qualify?</summary>
+            <summary>When is the order total public?</summary>
             <p>
-              The contract computes a total across four addresses. It releases the total only
-              between 1,000 and 900,000 shares inclusive, and only if the two smallest positions
-              together are at least 20% of the largest. Otherwise it releases zero.
+              The four addresses must reserve 1,000 to 900,000 shares in total, including both
+              limits. The two smallest reservations together must be at least 20% of the largest. If
+              either rule fails, the contract releases zero instead of the total.
             </p>
             <p>
-              A small group can still leak information through outside knowledge or collusion. One
-              owner can control several wallets. Registrars should check ownership and avoid
-              overlapping orders.
+              If three holders share their amounts, they can work out the fourth from a public
+              total. One person can also control several wallets. Registrars should check ownership
+              and avoid overlapping orders.
             </p>
           </details>
           <details>
@@ -89,7 +89,7 @@ export default function Privacy() {
           <details>
             <summary>Can a payment become public?</summary>
             <p>
-              Either endpoint can use the token contract to disclose a transfer amount permanently.
+              The sender or recipient can permanently publish the amount through the token contract.
               The normal payment flow keeps it encrypted. The{" "}
               <a href={docs} target="_blank" rel="noreferrer" className="link">
                 testnet wrapper

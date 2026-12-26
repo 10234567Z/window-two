@@ -29,7 +29,7 @@ export function NextAction(props: Props) {
         return (
           <Step
             name="Seal order"
-            description="Run the encrypted concentration check. The group total or zero becomes permanently available for public decryption."
+            description="Check the encrypted requests against the group rules. Anyone can then decrypt the result at any time: the qualifying total or zero. This access is permanent."
             kind="seal"
             {...props}
           />
@@ -38,14 +38,15 @@ export function NextAction(props: Props) {
         return <Reserve data={data} disabled={disabled} submit={submit} />;
       return (
         <Info title="Waiting for instructions">
-          All four holders must reserve before dispatch. Each holder may include zero shares.
+          Before the order can go to the fund, all four holders must say how many shares to sell.
+          Anyone sitting out must submit zero.
         </Info>
       );
     case "Sealed":
       return (
         <Step
           name="Submit result"
-          description="Fetch the signed public result. A qualifying total goes to the test fund. A zero closes this order and returns the shares."
+          description="Get the signed result and send the qualifying order to the test fund. This can’t be undone. A zero result closes the order and returns the shares."
           kind="dispatch"
           {...props}
         />
@@ -55,15 +56,16 @@ export function NextAction(props: Props) {
         <Fund key={data.count.toString()} data={data} submit={submit} disabled={disabled} />
       ) : (
         <Info title="Waiting for cash">
-          The fund has {compact(data.pending)} shares in the queue. The registrar chooses the
-          quantity and actual cash for the next sale. The price may change.
+          The test fund may buy the remaining {compact(data.pending)} shares in parts. The registrar
+          sets the quantity and price each time. Holders can collect any available payments while
+          unsold shares stay in this order.
         </Info>
       );
     case "Funded":
       return (
         <Step
           name="Allocate shares"
-          description="The installment has arrived. Apply the fixed order to the sold shares and carry the remaining balances forward."
+          description="The fund has paid. Calculate how many shares each holder sold using the fixed holder order. Unsold shares stay in this order."
           kind="allocateShares"
           {...props}
         />
@@ -72,7 +74,7 @@ export function NextAction(props: Props) {
       return (
         <Step
           name="Allocate cash"
-          description="Credit the cash for the shares just sold. Earlier credits stay available during this step."
+          description="Split the payment among holders based on how many shares each sold. They can then collect their share. Earlier payments stay available."
           kind="allocateCash"
           {...props}
         />
@@ -80,8 +82,7 @@ export function NextAction(props: Props) {
     case "Settled":
       return (
         <Info title="Order complete">
-          All shares in this order have sold. Any unclaimed proceeds remain available to the
-          relevant holder.
+          All shares in this order have sold. Each holder can still collect any unclaimed payments.
         </Info>
       );
     case "Voided":
@@ -177,13 +178,14 @@ function Reserve({ submit, disabled }: Control) {
         </div>
       )}
       <p className="small subtle">
-        You can submit once. The registrar can see this amount. The other holders can’t open your
-        statement.
+        Reserving shares sends a sell request. The fund hasn’t paid yet. You can submit only once.
+        The registrar can see this amount. Other holders can’t open your statement.
       </p>
       {review !== undefined && (
         <p className="small subtle">
-          Dispatch is irreversible. The registrar sets the price and timing of each installment.
-          There is no deadline for the fund to pay after dispatch.
+          Once submitted, you can’t cancel your request individually. Once the order reaches the
+          fund, it can’t be reversed. The registrar sets each sale’s price and timing. There’s no
+          deadline for the fund to pay.
         </p>
       )}
       <Notice error={error} />
@@ -291,7 +293,9 @@ function Fund({ data, submit, disabled }: Control) {
               disabled={disabled}
               onChange={(e) => setCash(e.target.value)}
             />
-            <small>{compact(MAX_CASH - data.cash)} capacity left</small>
+            <small>
+              Enter the total for this sale. Order limit left: {compact(MAX_CASH - data.cash)}
+            </small>
           </label>
         </div>
       ) : (

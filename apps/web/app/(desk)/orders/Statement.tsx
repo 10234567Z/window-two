@@ -107,8 +107,8 @@ export function StatementPanel({ account, slot, data, rows, claimed, disabled, s
         <div className="column">
           <h2>Open statement</h2>
           <p className="subtle">
-            Check remaining shares, available cash and actual transfers at this block. A wallet
-            signature authorizes the private read.
+            See shares still in the order, payments ready to collect and amounts already received at
+            this block. Signing to read the statement won’t move any money.
           </p>
           {!error && (
             <button type="button" className="button" disabled={disabled || !!busy} onClick={reveal}>
@@ -145,7 +145,7 @@ export function StatementPanel({ account, slot, data, rows, claimed, disabled, s
           </div>
           <dl className="details">
             <div>
-              <dt>Reserved at intake</dt>
+              <dt>Originally reserved</dt>
               <dd>{formatUnits6(result.reserved)} shares</dd>
             </div>
             <div>
@@ -163,13 +163,15 @@ export function StatementPanel({ account, slot, data, rows, claimed, disabled, s
           </dl>
           {data.phase === "Funded" && (
             <p className="subtle small">
-              The latest payment arrived. The private share balance will update after allocation.
+              The fund has paid. Share balances update when the order calculates how many shares
+              each holder sold. The new payment becomes available once it’s split among holders.
             </p>
           )}
           {slot >= 0 && result.credit > 0n && (
             <p className="small subtle">
-              You’ll claim the full credit available when the transaction executes. A new allocation
-              can change this amount. Check the token receipt after confirmation.
+              Your claim covers the full amount available when the transaction goes through,
+              including any new payments allocated by then. Unsold shares stay in this order. Check
+              the token receipt after confirmation.
             </p>
           )}
           {slot >= 0 && (

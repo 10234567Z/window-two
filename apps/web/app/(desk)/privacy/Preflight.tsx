@@ -89,8 +89,8 @@ export function Preflight() {
         >
           <h2>Test encryption</h2>
           <p className="subtle">
-            Enter test share amounts. Your browser encrypts them and a BSC node checks the proofs
-            using the order contract. No funds move.
+            Enter a sample share amount for each holder. Your browser encrypts each amount using a
+            temporary test identity. A BSC testnet node checks the proof for each amount.
           </p>
           <Tabs
             label="Instruction count"
@@ -129,7 +129,7 @@ export function Preflight() {
           <p className="small subtle">
             0–800,000 shares per holder · Up to six decimals.{" "}
             {mode === "four"
-              ? "The test also runs the concentration check. Its encrypted output stays sealed."
+              ? "The test also checks whether the order qualifies. The result stays encrypted."
               : ""}
           </p>
           <div className="actions">
@@ -145,8 +145,7 @@ export function Preflight() {
           </div>
           <Notice error={error} busy={busy} />
           <p className="small subtle">
-            The node discards all changes. This check cannot place an order, release a total or
-            claim cash.
+            The node discards all changes after the simulation. No total is made public.
           </p>
         </form>
       ) : (
@@ -156,11 +155,10 @@ export function Preflight() {
             <h2>{result.sealed ? "Four proofs accepted" : "Proof accepted"}</h2>
           </div>
           <p className="subtle">
-            The testnet node accepted{" "}
             {result.sealed
-              ? "all four reservations and ran the encrypted concentration check"
-              : "your encrypted reservation"}{" "}
-            in simulation. No order was saved.
+              ? "The testnet node accepted all four encrypted amounts. The test doesn’t reveal whether the order qualifies."
+              : "The testnet node accepted your encrypted share amount."}{" "}
+            The node discarded all changes. No order was saved.
           </p>
           <div className={styles.cipher}>
             <div className="label">

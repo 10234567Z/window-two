@@ -181,7 +181,8 @@ export function Board({ hash, back }: { hash: string; back: () => void }) {
                 <section className="panel column">
                   <h2>Open your private view</h2>
                   <p className="subtle">
-                    Connect as a holder or registrar to check your permissions.
+                    Connect your holder wallet to see what you can collect. The registrar sets up
+                    the order, funds payments and can read all four statements.
                   </p>
                   <ConnectButton />
                 </section>

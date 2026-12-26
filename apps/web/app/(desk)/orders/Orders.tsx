@@ -38,7 +38,7 @@ export function Orders() {
           </Link>
         }
       >
-        Find an order, reserve shares or collect your proceeds. You can check public totals before
+        Track your request to sell shares back to the test fund. You can check public totals without
         connecting a wallet.
       </PageTitle>
       <div className="twoCol">
@@ -71,7 +71,7 @@ export function Orders() {
                   setError("");
                 }}
               />
-              <small>Use the creation transaction hash from your registrar’s invitation.</small>
+              <small>Paste the creation transaction hash from your invitation.</small>
             </label>
             <Notice error={error} />
             <button type="submit" className="button">
@@ -79,8 +79,8 @@ export function Orders() {
             </button>
             <div className={`${styles.footnote} small`}>
               <ShieldCheck size={18} />
-              The app checks the deployment code, registrar, roster and test token before you can
-              sign.
+              The app checks the order code, registrar, holder list and test token before you sign.
+              Confirm the wallet addresses match your invitation.
             </div>
           </form>
           <Link href="/evidence/" className="panel spread">
@@ -95,19 +95,19 @@ export function Orders() {
         </div>
         <aside className="panel ink column">
           <div className="label">For holders</div>
-          <h2>From shares to cash</h2>
+          <h2>How selling works</h2>
           {[
             [
               "Reserve once",
-              "Your browser encrypts how many shares you want to sell. Everyone in the group submits one instruction.",
+              "Each of the four holders submits one encrypted request saying how many shares to sell.",
             ],
             [
               "Wait for the fund",
-              "If the group qualifies, a single order goes to the test fund. Unsold shares stay in the order.",
+              "If the group qualifies, the test fund can buy shares in parts. Unsold shares stay in the same order.",
             ],
             [
-              "Collect when ready",
-              "Open your statement and claim the amount available. Unclaimed credits add up across payments.",
+              "Collect each payment",
+              "Once the fund pays and the payment is split among holders, you can claim your share right away.",
             ],
           ].map(([name, text], i) => (
             <div className={styles.step} key={name}>
@@ -118,6 +118,10 @@ export function Orders() {
               </div>
             </div>
           ))}
+          <p className="small subtle">
+            You can collect an available payment even when markets are closed. Window Two can’t sell
+            shares after hours or lend you money.
+          </p>
         </aside>
       </div>
     </>

@@ -100,16 +100,16 @@ function Record({ kind }: { kind: Case }) {
             <div className="label">
               JAAA / {ticker} · {day(series[0])} – {day(last)} 2026
             </div>
-            <h2>{weekend ? "Cash before the second price" : "Two credits, one withdrawal"}</h2>
+            <h2>{weekend ? "Cash before the final installment" : "Two credits, one withdrawal"}</h2>
             <p>
               {weekend
-                ? "Two accounts requested a combined 3,805,000 shares. Both withdrew cash between Friday’s and Monday’s settlements."
-                : "One account made two separate requests. Both filled completely before one combined withdrawal on BNB Smart Chain."}
+                ? "Two accounts asked to sell 3,805,000 shares in total. Both withdrew cash from Friday’s installment while shares were still pending. The rest became available on Monday."
+                : "One account made two requests to sell shares on BNB Smart Chain. The fund credited each request separately. The account collected both amounts in one withdrawal."}
             </p>
           </div>
           <div className={styles.figure}>
             <div className="label">
-              {weekend ? "Between settlements" : "First credit to withdrawal"}
+              {weekend ? "Between installments" : "First credit to withdrawal"}
             </div>
             <strong>{weekend ? "72h 56m 12s" : "7d 7h 05m 26s"}</strong>
             <div className={styles.scale} />
@@ -207,15 +207,15 @@ function Record({ kind }: { kind: Case }) {
           <p>
             {weekend
               ? "Friday added 506,124.695250 USDC. One account already had 0.999995 USDC available. The two withdrawals took all 506,125.695245 USDC while both accounts still had shares pending."
-              : "The account started with one atom of USDT and kept 84 after collection. The available balance fell by one atom more than the transfer. The vault snapshots alone can’t tell us why. One atom is the last of 18 decimal places."}
+              : "On this network, the smallest unit of USDT is at the 18th decimal place. The account started with one unit and had 84 left after withdrawal. Its balance fell by one unit more than the amount transferred. The records don’t explain why."}
           </p>
         </section>
         <section>
           <h3>What the check covers</h3>
           <p>
-            The receipt check matches the network, block, time, vault events and withdrawal
-            transfers. The separate balance check reads snapshots from public archives. These
-            historical records are independent of Window Two’s test fund.
+            The receipt check compares the network, block, time, fund activity and withdrawal
+            transfers with the public record. The balance check separately compares available cash
+            and pending shares with historical balances.
           </p>
           <a
             className="plainLink"

@@ -20,20 +20,22 @@ export default function Create() {
           </Link>
         }
       >
-        Set the four wallets that can redeem shares. Your connected wallet serves as registrar and
-        funds the payments.
+        As registrar, you invite four holders to sell shares back to the test fund in one order. You
+        use your wallet to pay for each batch of shares the fund buys.
       </PageTitle>
       <div className="twoCol">
         <CreateOrder />
         <aside className="column">
           <section className="panel ink column">
             <div className="label">Fixed terms · Test fund</div>
-            <h2>One pooled order</h2>
+            <h2>One order for four holders</h2>
             <div className={styles.term}>
               <Layers size={20} />
               <div>
                 800,000 shares each
-                <p>Nontransferable test shares. A holder can reserve any part, including zero.</p>
+                <p>
+                  Test shares can’t be transferred. Each holder chooses how many to sell, even zero.
+                </p>
               </div>
             </div>
             <div className={styles.term}>
@@ -41,18 +43,18 @@ export default function Create() {
               <div>
                 24 hours to dispatch
                 <p>
-                  All holders must reserve and the order must be sealed and dispatched in time.
-                  Otherwise anyone can return the shares.
+                  All four holders must submit their requests in time to seal the order and send it
+                  to the fund. If time runs out, anyone can return the shares.
                 </p>
               </div>
             </div>
             <div className={styles.term}>
               <KeyRound size={20} />
               <div>
-                Restricted statements
+                Private statements
                 <p>
-                  You and the relevant holder can read their amounts. Timing, addresses and eligible
-                  totals are public.
+                  You can read all four statements. Holders can read their own. Timing, addresses
+                  and eligible totals are public.
                 </p>
               </div>
             </div>

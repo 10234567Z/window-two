@@ -54,14 +54,14 @@ export function CreateOrder() {
         <div className="label">Step 1 / Registrar</div>
         <h2>Choose your wallet</h2>
         <p className="subtle">
-          Connect a separate registrar wallet on BSC testnet. Have four holder addresses ready.
-          You’ll review the list before you sign.
+          Use a separate wallet on BSC testnet. Have the four holder addresses ready to review
+          before you sign.
         </p>
         <div className={styles.promise}>
           <UserRound size={22} />
           <p>
-            This address will be public. It will be able to read all four statements and no one else
-            can fund the order.
+            Your wallet address will be public. You can read all four statements. Only this wallet
+            can fund the payments.
           </p>
         </div>
         <ConnectButton label="Connect registrar" />
@@ -94,10 +94,10 @@ export function CreateOrder() {
           Registrar <Explorer kind="address" id={account.from} />
         </div>
       </div>
-      <h2>{review ? "Review the order" : "Who can redeem?"}</h2>
+      <h2>{review ? "Review the order" : "Who can sell shares?"}</h2>
       <p className="subtle small">
-        The addresses and their order can’t change. Each installment rounds down across cumulative
-        shares. Later positions may receive the rounding remainder.
+        Once you create the order, you can’t change these addresses or their order. Each payment
+        rounds down the running totals, so holders later in the list may receive the remainder.
       </p>
       {names.map((value, i) => (
         <label key={i} className="field">
