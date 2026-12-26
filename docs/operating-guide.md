@@ -49,7 +49,9 @@ At **4 / 4**, refresh and select **Seal order**. Sealing permanently permits pub
 4. Choose **Fund installment** and sign separately. Confirm the installment number, cash and reduced pending shares. In **Payment funded**, holder shares still reflect the previous allocation. Avoid funding again while an allocation is outstanding.
 5. Any connected wallet can now select **Allocate shares**, wait for confirmation, then **Allocate cash**. Repeat the funding cycle only when the order returns to **Waiting for fund**. **All shares settled** ends funding.
 
-Use **Reconcile holder** and **Decrypt statement** for each submitted slot. Verify each installment’s sold shares and credited cash sum to its public amounts. Review **Older** pages for more than eight installments. The board reads a block snapshot; compare the displayed block numbers and repeat reads if another transaction intervenes. For a technical mint check, read `fills(i).wrapped` and decrypt with the registrar session against the controller. Compare to the fill’s cash. The board lists public fill amounts; this mint check requires a direct contract and session read.
+Use **Reconcile holder** and **Decrypt statement** for each submitted slot. Verify each installment’s sold shares and credited cash sum to its public amounts. The board reads a block snapshot; compare the displayed block numbers and repeat reads if another transaction intervenes.
+
+Under **Installments**, choose **Verify mints** as registrar. This opens the controller’s `fills(i).wrapped` handles for the visible page and compares each exact minted amount with the USDCMock that funded it. Review **Older** pages separately for more than eight installments. A mismatch or failed read calls for investigation before further funding. The check neither pauses the contract nor proves the wrapper’s solvency.
 
 ## 5. Holder: claim and pay
 

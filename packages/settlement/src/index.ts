@@ -8,3 +8,4 @@ export {
   type Roster,
 } from "./identity.ts";
 export * from "./order.ts";
+export { verifyMints } from "./mints.ts";

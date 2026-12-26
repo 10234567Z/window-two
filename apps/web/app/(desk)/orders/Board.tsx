@@ -17,6 +17,7 @@ import { CopyButton, Explorer, Notice, PageTitle } from "@/components/ui";
 import { TxFeedback } from "@/components/TxFeedback";
 import { compact, message, utc } from "@/lib/human";
 import { useTransaction } from "@/lib/useTransaction";
+import { InstallmentMints } from "./InstallmentMints";
 import { NextAction } from "./NextAction";
 import { StatementPanel } from "./Statement";
 import styles from "./orders.module.css";
@@ -206,33 +207,14 @@ export function Board({ hash, back }: { hash: string; back: () => void }) {
                     <h2>Installments</h2>
                     <span className="label">Public · USDCMock</span>
                   </div>
-                  {read.rows.map((row) => (
-                    <div key={row.index.toString()} className={styles.fill}>
-                      <div className="spread">
-                        <strong>Payment {row.index.toString()}</strong>
-                        <span className={`pill ${row.cashAt ? "" : "wait"}`}>
-                          {row.cashAt
-                            ? "Allocated"
-                            : row.sharesAt
-                              ? "Allocating cash"
-                              : "Allocating shares"}
-                        </span>
-                      </div>
-                      <p className="small subtle">{utc(row.fundedAt)}</p>
-                      <dl className="details">
-                        <div>
-                          <dt>Shares sold</dt>
-                          <dd>
-                            {compact(row.sold)} of {compact(row.before)}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>Cash received</dt>
-                          <dd>{formatUnits6(row.cash)}</dd>
-                        </div>
-                      </dl>
-                    </div>
-                  ))}
+                  <InstallmentMints
+                    key={`${hash}:${revision}:${end}:${data.blockNumber}:${account?.from}:${loading}`}
+                    registrar={registrar && !loading && !error ? account : null}
+                    data={data}
+                    rows={read.rows}
+                    end={end}
+                    disabled={locked}
+                  />
                   {data.count > 8n && (
                     <div className="spread">
                       <button
