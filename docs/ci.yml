@@ -26,6 +26,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --no-audit --no-fund
+      - run: node scripts/third-party-notices.mjs
+      - run: git diff --exit-code -- docs/licenses/THIRD_PARTY_NOTICES.txt
       - run: npm test
       - run: npm run typecheck
       - name: Forge tests and HCU limits
