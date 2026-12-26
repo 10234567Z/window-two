@@ -13,7 +13,7 @@ async function scan(page: Page) {
   ).toEqual([]);
 }
 
-for (const path of ["./", "orders/", "new/", "payments/", "privacy/", "records/"]) {
+for (const path of ["./", "orders/", "new/", "payments/", "privacy/", "records/", "evidence/"]) {
   test(`axe WCAG A/AA: ${path}`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

@@ -4,6 +4,7 @@ test.skip(process.env.WEB_LIVE !== "1", "Set WEB_LIVE=1 for public RPC and FHE p
 test.describe.configure({ timeout: 180_000 });
 
 const reads = new Set([
+  "eth_getTransactionByHash",
   "eth_getTransactionReceipt",
   "eth_getBlockByNumber",
   "eth_chainId",
@@ -79,3 +80,54 @@ test("one encrypted reservation passes a real BSC testnet simulation", async ({ 
   await page.getByRole("button", { name: "Check another" }).click();
   await expect(page.getByRole("textbox", { name: "Shares to reserve" })).toBeEmpty();
 });
+
+test("public disclosures prove different amounts for two successful payments", async ({ page }) => {
+  await page.goto("evidence/");
+  await page.getByRole("button", { name: "Verify both receipts" }).click();
+  const verified = page.getByText(/Both receipts verified/);
+  await expect(verified.or(page.getByRole("main").getByRole("alert"))).toBeVisible({
+    timeout: 150_000,
+  });
+  await expect(verified).toBeVisible();
+  await expect(page.locator('article[data-outcome="ship"] strong')).toHaveText("10,000.000000");
+  await expect(page.locator('article[data-outcome="hold"] strong')).toHaveText("0.000000");
+  await page.setViewportSize({ width: 320, height: 720 });
+  for (const summary of await page.locator("article summary").all()) await summary.click();
+  await expect(page.locator("article").getByText("Output handle")).toHaveCount(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test("a new, unrelated identity is explicitly denied a private read", async ({ page }) => {
+  await page.goto("evidence/");
+  await page.getByRole("button", { name: "Test private access" }).click();
+  const denied = page.getByText("Private read denied");
+  await expect(denied.or(page.getByRole("main").getByRole("alert"))).toBeVisible({
+    timeout: 150_000,
+  });
+  await expect(denied).toBeVisible();
+  await expect(page.getByText("No direct grant")).toBeVisible();
+  await expect(page.getByText(/^0xcd06c32b81979627/)).toBeVisible();
+});
+
+for (const key of ["First order", "Control", "Concentrated"]) {
+  test(`verifies ${key} reservations, permissions, dispatch and settlement`, async ({ page }) => {
+    await page.goto("evidence/");
+    await page.getByRole("button", { name: key, exact: true }).click();
+    await page.getByRole("button", { name: "Verify order" }).click();
+    const verified = page.getByText(/Order verified at block/);
+    await expect(verified.or(page.getByRole("main").getByRole("alert"))).toBeVisible({
+      timeout: 155_000,
+    });
+    await expect(verified).toContainText(
+      key === "Concentrated" ? "Signed result: zero" : "401,392.204232 USDCMock funded",
+    );
+    await expect(page.getByText(/Encrypted instructions · 4 of 4/)).toBeVisible();
+    await expect(page.getByText(/230 bytes/)).toHaveCount(4);
+    if (key !== "Concentrated") {
+      await page.getByText(/Backing · 2 installments/).click();
+      await expect(page.getByRole("link", { name: /Logs \d/ })).toHaveCount(2);
+      await page.getByText(/Encrypted transfers · 5 claims/).click();
+      await expect(page.getByText("Repeat claim")).toBeVisible();
+    }
+  });
+}
