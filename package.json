@@ -14,6 +14,9 @@
   "scripts": {
     "compile": "node scripts/compile.mjs",
     "test:contracts": "bash scripts/test-contracts.sh",
+    "test:evidence": "tsx --test scripts/transactions/*.test.ts",
+    "preverify": "npm run compile",
+    "verify": "tsx scripts/verify-transactions.ts",
     "test:web": "playwright test",
     "test:web:live": "WEB_LIVE=1 playwright test live.spec.ts",
     "build:pages": "NEXT_PUBLIC_BASE_PATH=/window-two npm run build",
@@ -26,8 +29,8 @@
     "dev": "npm run dev -w @window-two/web",
     "build": "npm run build -w @window-two/web",
     "format": "prettier --write .",
-    "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p scripts",
+    "test": "npm run test --workspaces --if-present && npm run test:evidence"
   },
   "overrides": {
     "solc": {
