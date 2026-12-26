@@ -33,6 +33,9 @@ Use --json to print the reconstructed index to stdout. No wallet required.`);
     report(
       `${book}: ${order.controller} · ${phase} · ${formatUnits(total, 6)} shares · ${formatUnits(cash, 6)} USDCMock collected`,
     );
+    report(
+      `Matched runtime hashes: ${result.runtimes.controller} (controller), ${result.runtimes.fund} (fund)`,
+    );
     if (result.payment) {
       buyers.add(getAddress(order.holders[0]));
       suppliers.add(getAddress(result.payment.supplier));

@@ -30,6 +30,7 @@ import {
   type PublicClient,
 } from "viem";
 import { checkOrder, readCall, type Book, type Call, type Row } from "./index.ts";
+import { verifyRuntimes } from "./runtime.ts";
 
 // Public scenario expectations in six-decimal units. All observed figures come from RPC.
 const schedule = [
@@ -245,6 +246,7 @@ export async function verifyBook(client: PublicClient, book: Book, rows: Row[]) 
     "Waiting for two confirmations.",
   );
   await reconcile(client, book, data);
+  const runtimes = await verifyRuntimes(client, data);
   const seal = get("seal");
   const dispatch = get("dispatch");
   direct(seal, registrar, controller);
@@ -266,5 +268,5 @@ export async function verifyBook(client: PublicClient, book: Book, rows: Row[]) 
   }
   const payment =
     book === "concentrated" ? undefined : await verifySettlement(client, book, data, get);
-  return { data, payment, rows: Array.from(calls.values(), (call) => call.actual) };
+  return { data, payment, runtimes, rows: Array.from(calls.values(), (call) => call.actual) };
 }

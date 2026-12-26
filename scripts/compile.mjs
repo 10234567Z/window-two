@@ -20,7 +20,16 @@ const input = {
     evmVersion: "cancun",
     optimizer: { enabled: true, runs: 200 },
     outputSelection: {
-      "*": { "*": ["abi", "metadata", "evm.bytecode.object", "evm.deployedBytecode.object"] },
+      "*": {
+        "": ["ast"],
+        "*": [
+          "abi",
+          "metadata",
+          "evm.bytecode.object",
+          "evm.deployedBytecode.object",
+          "evm.deployedBytecode.immutableReferences",
+        ],
+      },
     },
   },
 };
@@ -59,6 +68,28 @@ function emit(path, contents) {
   writeFileSync(target, contents);
 }
 const generated = "packages/settlement/src/generated";
+// The runtime contains constructor-specific constants. Index compiler offsets by
+// declaration name so the public verifier can fill every word independently.
+function template(name) {
+  const path = `contracts/${name}.sol`;
+  const { object, immutableReferences } = out.contracts[path][name].evm.deployedBytecode;
+  const declarations = out.sources[path].ast.nodes.find(
+    (node) => node.nodeType === "ContractDefinition" && node.name === name,
+  ).nodes;
+  const fields = Object.entries(immutableReferences).map(([id, locations]) => {
+    const declaration = declarations.find(
+      (n) => n.mutability === "immutable" && n.id === Number(id),
+    );
+    if (!declaration || !locations.length || locations.some((loc) => loc.length !== 32))
+      throw Error(`Unknown immutable reference in ${name}`);
+    return [declaration.name, locations.map(({ start }) => start)];
+  });
+  return { object, fields: Object.fromEntries(fields) };
+}
+emit(
+  ".local/contracts/runtime.json",
+  JSON.stringify({ controller: template("WindowTwo"), fund: template("MockFund") }),
+);
 emit(`${generated}/abi.ts`, `export const abi = ${JSON.stringify(compiled.abi)} as const;\n`);
 emit(`${generated}/init.ts`, `export const bytecode = "0x${bytecode.object}" as const;\n`);
 emit(".local/contracts/standard.json", JSON.stringify(input));
