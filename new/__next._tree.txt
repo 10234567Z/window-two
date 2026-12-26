@@ -1,6 +1,6 @@
 :HL["/window-two/_next/static/css/f9a8f988c427131a.css","style"]
-:HL["/window-two/_next/static/css/123b3e2ecd933e03.css","style"]
+:HL["/window-two/_next/static/css/bed4d494c4bcaea5.css","style"]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":"new","h":96,"c":"$Q3"}]]
 1:[["children",{"s":"(desk)","h":96,"c":"$Q2"}]]
-0:{"b":"Cj5Ur9WUJLqDN37q-HQqu","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"Bd_IJA_D2deCEyfbjfDET","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
