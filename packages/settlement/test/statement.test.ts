@@ -25,6 +25,22 @@ const row: Installment = {
   wrapped: handle(40),
 };
 
+test("a short summary or missing allocation row never produces a partial statement", async () => {
+  for (const fields of [summary.slice(0, 4), summary]) {
+    const rpc = client({ readContract: async () => fields, multicall: async () => [] });
+    await assert.rejects(
+      privateStatement(
+        rpc,
+        { decrypt: async () => assert.fail() },
+        data,
+        holder,
+        fields === summary ? [row] : [],
+      ),
+      /statement is incomplete/,
+    );
+  }
+});
+
 test("statement groups unique nonzero handles across summary and allocations in batches of eight", async () => {
   const rows = [row, { ...row, index: 9n, cashAt: 6n }, { ...row, index: 8n, cashAt: 6n }];
   const rpc = client({

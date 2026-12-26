@@ -68,6 +68,11 @@ export async function snapshot(client: PublicClient, order: Order) {
   });
   const phase = PHASE[phaseIndex];
   if (
+    submitted.length !== 4 ||
+    submitted.some((flag) => typeof flag !== "boolean") ||
+    [total, pending, cash, count].some((n) => typeof n !== "bigint" || n < 0n) ||
+    pending > total ||
+    cash > MAX_CASH ||
     !phase ||
     !isAddressEqual(registrar, order.registrar) ||
     !isAddressEqual(asset, USDC) ||
@@ -109,6 +114,8 @@ export async function installments(client: PublicClient, data: Snapshot, end = d
       args: [i] as const,
     })),
   });
+  if (rows.length !== indices.length || rows.some((row) => row.length !== 7))
+    throw Error("Installment history is incomplete. Refresh the order.");
   return rows.map(([before, sold, cash, fundedAt, sharesAt, cashAt, wrapped], i) => ({
     index: indices[i],
     before,
@@ -153,6 +160,12 @@ export async function privateStatement(
         })
       : [],
   ]);
+  if (
+    summary.length !== 5 ||
+    history.length !== rows.length ||
+    history.some((row) => row.length !== 3)
+  )
+    throw Error("The private statement is incomplete. Retry the read.");
   const flat: Hex[] = [...summary, ...history.flat()];
   const unique = [...new Set(flat.filter((h) => h !== zeroHash))];
   const values = new Map<Hex, bigint>();
@@ -160,6 +173,8 @@ export async function privateStatement(
   for (let i = 0; i < unique.length; i += 8) {
     const batch = unique.slice(i, i + 8);
     const clear = await session.decrypt(controller, batch);
+    if (clear.length !== batch.length)
+      throw Error("The private statement is incomplete. Retry the read.");
     batch.forEach((h, j) => values.set(h, clear[j]));
   }
   const read = (h: Hex) => {

@@ -2,8 +2,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { padHex } from "viem";
 import { INVENTORY, MAX_CASH, PHASE, validateFunding } from "../src/index.ts";
-import { funding, IMPLEMENTATION, requireToken, USDC, WRAPPER } from "../src/token.ts";
-import { client, controller, registrar, type Batch } from "./read-fixtures.ts";
+import { balance, funding, IMPLEMENTATION, requireToken, USDC, WRAPPER } from "../src/token.ts";
+import { client, controller, handle, registrar, type Batch } from "./read-fixtures.ts";
+
+test("incomplete funding and malformed decrypted balances stop a payment", async () => {
+  const rpc = client({ multicall: async () => [1n, 1n], readContract: async () => handle(9) });
+  await assert.rejects(funding(rpc, registrar, controller), /incomplete/);
+  for (const values of [[], [0n, 2n], [1n << 64n], [-1n]]) {
+    await assert.rejects(balance(rpc, { decrypt: async () => values }, registrar), /incomplete/);
+  }
+});
 
 test("funding reads exact six-decimal USDC amounts for the registrar and controller", async () => {
   const rpc = client({

@@ -75,6 +75,9 @@ export async function tokenStatus(client: PublicClient) {
     decimals !== 6 ||
     units !== 6 ||
     protocol !== 10_001n ||
+    typeof paused !== "boolean" ||
+    !Array.isArray(observers) ||
+    [supply, max, limit].some((n) => typeof n !== "bigint" || n < 0n) ||
     max < supply
   )
     throw Error("Unexpected test token configuration. Stop before funding.");
@@ -97,6 +100,8 @@ export async function requireToken(client: PublicClient, accounts: Address[], ca
         args: [holder] as const,
       })),
     });
+    if (blocked.length !== accounts.length || blocked.some((flag) => typeof flag !== "boolean"))
+      throw Error("Token permissions unavailable. Retry the read.");
     if (blocked.some(Boolean)) throw Error("The token restricts one of the supplied addresses.");
   }
   return status;
@@ -112,8 +117,10 @@ export async function balanceHandle(client: PublicClient, owner: Address) {
 export async function balance(client: PublicClient, session: Decryptor, owner: Address) {
   const handle = await balanceHandle(client, owner);
   if (handle === zeroHash) return { handle, amount: 0n, initialized: false };
-  const [amount] = await session.decrypt(WRAPPER, [handle]);
-  if (typeof amount !== "bigint" || amount < 0n) throw Error("Balance read incomplete.");
+  const values = await session.decrypt(WRAPPER, [handle]);
+  const [amount] = values;
+  if (values.length !== 1 || typeof amount !== "bigint" || amount < 0n || amount >= 1n << 64n)
+    throw Error("Balance read incomplete.");
   return { handle, amount, initialized: true };
 }
 
@@ -127,5 +134,7 @@ export async function funding(client: PublicClient, registrar: Address, controll
       { ...usd, functionName: "maxMintAmount" },
     ],
   });
+  if ([cash, allowance, mintLimit].some((n) => typeof n !== "bigint" || n < 0n))
+    throw Error("Funding data is incomplete. Retry the read.");
   return { cash, allowance, mintLimit };
 }

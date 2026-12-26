@@ -212,3 +212,10 @@ test("history reads up to eight fills newest first at the snapshot block, stoppi
     [2n, 1n],
   ]);
 });
+
+test("a short history is not an empty order", async () => {
+  await assert.rejects(
+    installments(client({ multicall: async () => [] }), data),
+    /history is incomplete/,
+  );
+});
