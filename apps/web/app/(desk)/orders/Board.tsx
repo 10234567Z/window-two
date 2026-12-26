@@ -144,7 +144,13 @@ export function Board({ hash, back }: { hash: string; back: () => void }) {
               <div>
                 <span>Order shares</span>
                 <strong>
-                  {ready ? compact(data.total) : data.phase === "Voided" ? "No order" : "Sealed"}
+                  {ready
+                    ? compact(data.total)
+                    : data.phase === "Voided"
+                      ? "No order"
+                      : data.phase === "Intake"
+                        ? "Private"
+                        : "Awaiting proof"}
                 </strong>
               </div>
               <div>
