@@ -3,6 +3,8 @@ import type { Locator, Page } from "@playwright/test";
 import timing from "../../apps/web/app/demo/timing.json" with { type: "json" };
 import { expect, test } from "./fixtures";
 
+const film = `/window-two/film/window-two.mp4?v=${timing.sha256.video.slice(0, 12)}`;
+
 async function expectDemoOnly(page: Page) {
   const main = page.getByRole("main");
   await expect(main).toContainText("test tokens on BSC testnet");
@@ -12,11 +14,12 @@ async function expectDemoOnly(page: Page) {
   await expect(page.locator('#success, #transcript, [href*="transcript"], [data-at]')).toHaveCount(
     0,
   );
+  await expect(main.getByRole("status")).toHaveCount(0);
   await expect(main.locator("button")).toHaveCount(timing.chapters.length);
   const download = page.getByRole("link", { name: "Download MP4" });
   await expect(download).toBeVisible();
   await expect(download).toHaveAttribute("download", "window-two.mp4");
-  await expect(download).toHaveAttribute("href", "/window-two/film/window-two.mp4");
+  await expect(download).toHaveAttribute("href", film);
   await expect(page.getByRole("link", { name: "Check both receipts" })).toHaveAttribute(
     "href",
     "/window-two/evidence/",
@@ -49,7 +52,11 @@ test("cold load presents a paused, captioned film with local media and links", a
   await expect(video).toHaveJSProperty("controls", true);
   await expect(video).toHaveJSProperty("playsInline", true);
   await expect(video).toHaveJSProperty("autoplay", false);
-  await expect(video).toHaveAttribute("poster", "/window-two/film/poster.webp");
+  await expect(video).toHaveAttribute("src", film);
+  await expect(video).toHaveAttribute(
+    "poster",
+    `/window-two/film/poster.webp?v=${timing.sha256.poster.slice(0, 12)}`,
+  );
   await video.evaluate(async (element: HTMLVideoElement) => {
     const image = new Image();
     image.src = element.poster;
@@ -65,26 +72,27 @@ test("cold load presents a paused, captioned film with local media and links", a
         timing.seconds,
       ),
     )
-    .toBeLessThan(1);
+    .toBeLessThan(0.05);
   await expect(video).toHaveJSProperty("paused", true);
   await expect(video).toHaveJSProperty("currentTime", 0);
-  await expect(video.locator('track[kind="captions"][srclang="en"]')).toHaveAttribute(
+  const english = video.locator('track[kind="captions"][srclang="en"]');
+  await expect(english).toHaveAttribute(
     "src",
-    "/window-two/film/window-two.vtt",
+    `/window-two/film/window-two.vtt?v=${timing.sha256.captions.slice(0, 12)}`,
   );
   await expect
-    .poll(() => video.evaluate((v: HTMLVideoElement) => v.textTracks[0].cues?.length ?? 0))
-    .toBeGreaterThan(0);
+    .poll(() =>
+      english.evaluate(({ track }: HTMLTrackElement) => ({
+        mode: track.mode,
+        cues: track.cues?.length,
+      })),
+    )
+    .toEqual({ mode: "showing", cues: 38 });
   await expect(page.getByRole("link", { name: "Back to product" })).toHaveAttribute(
     "href",
     "/window-two/",
   );
   await expectDemoOnly(page);
-  const spoken = timing.chapters.flatMap(({ lines }) => lines).filter((line) => !line.onScreen);
-  const captions = await video.evaluate((v: HTMLVideoElement) =>
-    Array.from(v.textTracks[0].cues!, (cue) => (cue as VTTCue).text).join(" "),
-  );
-  expect(captions.replace(/\s+/g, " ")).toBe(spoken.map(({ text }) => text).join(" "));
   const scan = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(scan.violations).toEqual([]);
 
@@ -92,17 +100,30 @@ test("cold load presents a paused, captioned film with local media and links", a
   await expectPlayingFrom(video, 0);
   await video.press("Space");
   await expect(video).toHaveJSProperty("paused", true);
-  await video.evaluate((v: HTMLVideoElement) => {
-    const cue = v.textTracks[0].cues![0];
-    v.currentTime = (cue.startTime + cue.endTime) / 2;
+});
+
+test.describe("static demo", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the native player, captions and links work without scripts", async ({ page }) => {
+    await page.goto("demo/");
+    await expectDemoOnly(page);
+    const video = page.locator("video");
+    await expect(video).toHaveAttribute("src", film);
+    await expect(video.locator('track[kind="captions"][srclang="en"][default]')).toHaveCount(1);
+    await video.press("Space");
+    await expectPlayingFrom(video, 0);
+    await expect
+      .poll(() => video.evaluate((v: HTMLVideoElement) => v.textTracks[0].activeCues?.length))
+      .toBe(1);
   });
-  await expect
-    .poll(() => video.evaluate((v: HTMLVideoElement) => v.textTracks[0].activeCues?.length ?? 0))
-    .toBeGreaterThan(0);
 });
 
 test("failed playback offers the MP4 download and disables chapter jumps", async ({ page }) => {
-  await page.route("**/film/window-two.mp4", (route) => route.abort());
+  await page.route(
+    (url) => url.pathname + url.search === film,
+    (route) => route.abort(),
+  );
   await page.goto("demo/");
   await expect(page.getByRole("main").getByRole("alert")).toContainText("Download the MP4");
   await expectDemoOnly(page);
@@ -111,51 +132,49 @@ test("failed playback offers the MP4 download and disables chapter jumps", async
   await expect(chapters.locator("[aria-current]")).toHaveCount(0);
 });
 
-test("keyboard and pointer chapter jumps start playback and track native seeks", async ({
+test("chapter jumps play the matching English captions and track native seeks", async ({
   page,
 }) => {
   await page.goto("demo/");
   const video = page.locator("video");
   const chapters = page.getByRole("region", { name: "Chapters" }).getByRole("button");
-  await expect(chapters).toHaveCount(timing.chapters.length);
-  for (const [i, chapter] of timing.chapters.entries()) {
-    await expect(chapters.nth(i)).toHaveAccessibleName(
+  expect(timing.chapters).toHaveLength(7);
+  await expect(chapters).toHaveCount(7);
+  const english = video.locator('track[kind="captions"][srclang="en"]');
+  // Leave time to observe even the shortest opening cue on slower runners.
+  await video.evaluate((v: HTMLVideoElement) => {
+    v.playbackRate = 0.5;
+  });
+  for (const i of [3, 0, 1, 2, 4, 5, 6]) {
+    const chapter = timing.chapters[i];
+    const button = chapters.nth(i);
+    await expect(button).toHaveAccessibleName(
       `Play from ${new Date(chapter.at * 1000).toISOString().slice(14, 19)} ${chapter.name}`,
     );
+    if (i === 3) await button.press("Enter");
+    else await button.click();
+    await expectPlayingFrom(video, chapter.at);
+    await expect
+      .poll(() =>
+        english.evaluate(
+          ({ track }: HTMLTrackElement, at) =>
+            track.mode === "showing" &&
+            Array.from(track.activeCues ?? []).some(
+              (cue) =>
+                Math.abs(cue.startTime - at) <= 0.2 && (cue as VTTCue).text.trim().length > 0,
+            ),
+          chapter.at,
+        ),
+      )
+      .toBe(true);
+    await expect(button).toHaveAttribute("aria-current", "step");
   }
-  await chapters.nth(3).press("Enter");
-  await expectPlayingFrom(video, timing.chapters[3].at);
-  await expect(chapters.nth(3)).toHaveAttribute("aria-current", "step");
-  await chapters.nth(1).click();
-  await expectPlayingFrom(video, timing.chapters[1].at);
   await video.evaluate((v: HTMLVideoElement, at) => {
     v.pause();
     v.currentTime = at;
   }, timing.chapters[5].at + 0.25);
   await expect(chapters.nth(5)).toHaveAttribute("aria-current", "step");
-  await expect(chapters.nth(1)).not.toHaveAttribute("aria-current", "step");
-});
-
-test("screen readers get each silent step without repeating the narration", async ({ page }) => {
-  await page.goto("demo/");
-  const video = page.locator("video");
-  const text = page.getByRole("main").getByRole("status");
-  await expect(text).toBeEmpty();
-  const lines = timing.chapters.flatMap((chapter) => chapter.lines);
-  expect(lines.filter((line) => line.onScreen)).toHaveLength(4);
-  await video.press("Space");
-  await expectPlayingFrom(video, 0);
-  for (const [i, line] of lines.entries()) {
-    if (!line.onScreen) continue;
-    expect(line.announcement).toBeTruthy();
-    await video.evaluate((v: HTMLVideoElement, at) => (v.currentTime = at + 0.2), line.at);
-    await expect(text).toHaveText(line.announcement!);
-    await expect
-      .poll(() => video.evaluate((v: HTMLVideoElement) => v.textTracks[0].activeCues?.length))
-      .toBe(0);
-    await video.evaluate((v: HTMLVideoElement, at) => (v.currentTime = at + 0.2), lines[i + 1].at);
-    await expect(text).toBeEmpty();
-  }
+  await expect(chapters.nth(6)).not.toHaveAttribute("aria-current", "step");
 });
 
 test("the whole player fits on a phone in landscape", async ({ page }) => {
@@ -176,6 +195,7 @@ test.describe("phone chapter navigation", () => {
 
   test("tapping a chapter returns to the inline film and starts playback", async ({ page }) => {
     await page.goto("demo/");
+    await expectDemoOnly(page);
     const video = page.locator("video");
     await expect(video).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(

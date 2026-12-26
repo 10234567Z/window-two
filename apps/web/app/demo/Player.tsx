@@ -6,8 +6,10 @@ import { base } from "@/lib/paths";
 import styles from "./demo.module.css";
 import timing from "./timing.json";
 
-const film = `${base}/film/window-two.mp4`;
-const scenes = timing.chapters.flatMap((chapter) => chapter.lines);
+// Keep chapter jumps and captions in sync for visitors with an older film cached.
+const film = `${base}/film/window-two.mp4?v=${timing.sha256.video.slice(0, 12)}`;
+const captions = `${base}/film/window-two.vtt?v=${timing.sha256.captions.slice(0, 12)}`;
+const poster = `${base}/film/poster.webp?v=${timing.sha256.poster.slice(0, 12)}`;
 
 function clock(seconds: number) {
   return [Math.floor(seconds / 60), Math.floor(seconds % 60)]
@@ -18,7 +20,6 @@ function clock(seconds: number) {
 export default function Player() {
   const video = useRef<HTMLVideoElement>(null);
   const [current, setCurrent] = useState(0);
-  const [announcement, setAnnouncement] = useState("");
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -50,7 +51,7 @@ export default function Player() {
             className={styles.video}
             aria-labelledby="film-title"
             src={film}
-            poster={`${base}/film/poster.webp`}
+            poster={poster}
             controls
             playsInline
             preload="metadata"
@@ -59,10 +60,6 @@ export default function Player() {
             }}
             onTimeUpdate={({ currentTarget }) => {
               const at = currentTarget.currentTime;
-              // Only the silent cards need text read aloud between spoken passages.
-              if (!currentTarget.seeking) {
-                setAnnouncement(scenes.findLast((scene) => scene.at <= at)?.announcement ?? "");
-              }
               setCurrent(
                 Math.max(
                   0,
@@ -71,17 +68,8 @@ export default function Player() {
               );
             }}
           >
-            <track
-              kind="captions"
-              src={`${base}/film/window-two.vtt`}
-              srcLang="en"
-              label="English"
-              default
-            />
+            <track kind="captions" src={captions} srcLang="en" label="English" default />
           </video>
-          <span className="srOnly" role="status" aria-atomic="true">
-            {failed ? "" : announcement}
-          </span>
           {failed && <p role="alert">Playback unavailable. Download the MP4 to watch offline.</p>}
           <div className={styles.actions}>
             <span className={styles.time}>{clock(Math.round(timing.seconds))}</span>

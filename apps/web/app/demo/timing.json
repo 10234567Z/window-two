@@ -1,174 +1,38 @@
 {
-  "seconds": 132.2,
+  "seconds": 105.467,
   "chapters": [
     {
       "name": "A bill due Friday",
-      "at": 0.0,
-      "lines": [
-        {
-          "at": 0.0,
-          "text": "It’s Friday. Your supplier’s got a truck at the loading bay, and one question. Can you pay $10,000 before Monday?"
-        },
-        {
-          "at": 8.4,
-          "text": "You’ve asked to sell your fund shares. Your fund allows partial payouts.",
-          "onScreen": true,
-          "announcement": "You’re selling fund shares. Your fund allows partial payouts."
-        },
-        {
-          "at": 13.1,
-          "text": "This is Window Two. It lets a fund distributor pay investors as cash comes in, without publishing how much each person sold.",
-          "description": "The fund decides when to buy. You can collect money for the shares it buys on Friday. Unsold shares stay in the same order."
-        },
-        {
-          "at": 22.5,
-          "text": "Fictional investors. Test tokens.",
-          "description": "Friday and Monday are a shortened example on BNB Smart Chain testnet."
-        }
-      ]
+      "at": 0.0
     },
     {
-      "name": "Asking to sell shares",
-      "at": 25.933,
-      "lines": [
-        {
-          "at": 25.933,
-          "text": "Four wallets each submit an encrypted instruction.",
-          "description": "Each investor chooses how many shares to sell. We’ll follow the first investor, who owes the supplier."
-        },
-        {
-          "at": 30.1,
-          "text": "With Zama, the contract adds and compares encrypted amounts."
-        },
-        {
-          "at": 34.933,
-          "text": "The holder and registrar can open this instruction. A separate wallet tried, and the read was denied.",
-          "description": "The registrar manages the order for the fund. An unrelated wallet gets a “Private read denied” message."
-        }
-      ]
+      "name": "Selling shares together",
+      "at": 22.7
     },
     {
-      "name": "Friday: collect 10,000",
-      "at": 42.6,
-      "lines": [
-        {
-          "at": 42.6,
-          "text": "On Friday, the fund buys back 48,000 shares.",
-          "description": "That’s 48,000 of the group’s 380,500 shares."
-        },
-        {
-          "at": 47.133,
-          "text": "Each investor earns cash on the shares actually sold.",
-          "description": "Our investor can claim 10,000 test tokens now. The remaining shares stay in the order."
-        },
-        {
-          "at": 51.733,
-          "text": "Our buyer claims right away.",
-          "description": "You’re the investor selling shares and the customer buying from the supplier."
-        },
-        {
-          "at": 54.3,
-          "text": "10,000.",
-          "description": "The fund payment has reached the investor’s wallet. The supplier still needs to be paid."
-        }
-      ]
+      "name": "Friday: claim 10,000",
+      "at": 33.933
     },
     {
       "name": "Friday: pay the supplier",
-      "at": 56.6,
-      "lines": [
-        {
-          "at": 56.6,
-          "text": "You send the 10,000 tokens from your wallet to the supplier in a separate payment.",
-          "onScreen": true,
-          "announcement": "You pay the supplier ten thousand tokens in a separate step."
-        },
-        {
-          "at": 61.6,
-          "text": "As the supplier, I match the payer and amount to my unpaid invoice. I can see what you paid me.",
-          "description": "The supplier opens the receipt and sees 10,000.000000 cUSDCMock. The receipt gives no access to the investor’s fund statement."
-        },
-        {
-          "at": 68.8,
-          "text": "This one matches. Release the shipment.",
-          "description": "The supplier marks the test invoice as used in this browser. No goods are shipped."
-        }
-      ]
+      "at": 45.5
     },
     {
       "name": "Monday: collect the rest",
-      "at": 72.767,
-      "lines": [
-        {
-          "at": 72.767,
-          "text": "Monday. New price, same order. Our buyer gets another 69,000 and change.",
-          "description": "The fund buys the remaining shares. The investor collects another 69,306.978698 test tokens."
-        },
-        {
-          "at": 79.567,
-          "text": "All the shares in the order have settled.",
-          "description": "Friday’s invoice was paid in full before Monday’s fund payment."
-        }
-      ]
+      "at": 58.8
     },
     {
-      "name": "Separate test: just short",
-      "at": 83.733,
-      "lines": [
-        {
-          "at": 83.733,
-          "text": "A different buyer owes 10,000. What if their wallet is just short?",
-          "onScreen": true,
-          "announcement": "Separate test. A different buyer owes ten thousand."
-        },
-        {
-          "at": 87.933,
-          "text": "Both wallets show 10,000.",
-          "description": "The two wallet previews round to cents."
-        },
-        {
-          "at": 90.467,
-          "text": "Open all six decimals. Exactly 10,000 here. And here, one millionth short.",
-          "description": "The first buyer had 10,000.000000. The second had 9,999.999999."
-        },
-        {
-          "at": 98.167,
-          "text": "Window Two catches the shortfall.",
-          "description": "The app blocks the payment. No transaction is sent by the app."
-        },
-        {
-          "at": 101.833,
-          "text": "To test the supplier’s side, we sent that request directly to the token contract.",
-          "description": "Only for this test, we bypassed the app and requested all 10,000 tokens."
-        },
-        {
-          "at": 107.6,
-          "text": "Both transactions went through. Now open the supplier receipts.",
-          "description": "Both say “Success”. That means the token processed both requests. Only the first supplier got paid."
-        },
-        {
-          "at": 112.867,
-          "text": "This token sends the full amount or zero. The second buyer was 0.000001 short, so the token sent zero.",
-          "onScreen": true,
-          "announcement": "This token sends all or nothing. The second buyer was short, so nothing moved."
-        },
-        {
-          "at": 119.067,
-          "text": "The other receipt says zero. That door stays shut.",
-          "description": "The supplier sees “Hold shipment”. The second invoice is unpaid."
-        }
-      ]
+      "name": "A different buyer is short",
+      "at": 67.767
     },
     {
-      "name": "Check the receipts",
-      "at": 124.033,
-      "lines": [
-        {
-          "at": 124.033,
-          "text": "You can verify both test payments yourself. The suppliers published these two receipts.",
-          "description": "On Evidence, choose “Verify both receipts”. The Friday supplier received 10,000.000000. The supplier in the separate test received 0.000000."
-        }
-      ]
+      "name": "Check both receipts",
+      "at": 99.4
     }
-  ]
+  ],
+  "sha256": {
+    "video": "31edfc748d7f75b71e4e71419d9314e655e649392cf764f9cdfd3d5467f182be",
+    "captions": "3b3956d4f75a5065a5867976edbf92213082a4eaaa3505af3ca5d14580e8a016",
+    "poster": "9e679d0f43bf78c1b05d2a9021140eebc0cf9420cabc6ad3d3abd7696c07fc88"
+  }
 }

@@ -1,124 +1,139 @@
 WEBVTT
 
-00:00:00.300 --> 00:00:01.302
-It’s Friday.
+00:00:00.167 --> 00:00:01.755
+Say it’s Friday afternoon
 
-00:00:01.320 --> 00:00:03.702
-Your supplier’s got a truck
-at the loading bay,
+00:00:01.767 --> 00:00:04.821
+and I need to pay my supplier $10,000
 
-00:00:03.720 --> 00:00:05.222
-and one question.
+00:00:04.833 --> 00:00:06.788
+before they’ll ship my order.
 
-00:00:05.240 --> 00:00:07.820
-Can you pay $10,000 before Monday?
+00:00:06.800 --> 00:00:09.755
+I’m selling some of my fund shares
+to cover the bill,
 
-00:00:13.200 --> 00:00:14.882
-This is Window Two.
+00:00:09.767 --> 00:00:12.921
+but the sale won’t be complete
+until Monday.
 
-00:00:14.900 --> 00:00:17.517
-It lets a fund distributor pay investors
+00:00:12.933 --> 00:00:16.588
+Now, the fund is buying back
+some of those shares today,
 
-00:00:17.535 --> 00:00:19.026
-as cash comes in,
+00:00:16.600 --> 00:00:19.921
+and it lets me collect the money
+as soon as they’re sold.
 
-00:00:19.044 --> 00:00:22.031
-without publishing
-how much each person sold.
+00:00:19.933 --> 00:00:22.688
+Let me show you
+how that works in Window Two.
 
-00:00:22.600 --> 00:00:25.510
-Fictional investors. Test tokens.
+00:00:22.700 --> 00:00:25.288
+There are four of us
+selling shares together.
 
-00:00:26.033 --> 00:00:29.419
-Four wallets each submit
-an encrypted instruction.
+00:00:25.300 --> 00:00:27.755
+We each choose how many shares to sell,
 
-00:00:30.200 --> 00:00:34.371
-With Zama, the contract adds
-and compares encrypted amounts.
+00:00:27.767 --> 00:00:31.488
+and Window Two uses Zama
+to work out everyone’s payout
 
-00:00:35.033 --> 00:00:38.354
-The holder and registrar
-can open this instruction.
+00:00:31.500 --> 00:00:33.921
+while keeping those numbers encrypted.
 
-00:00:38.372 --> 00:00:41.935
-A separate wallet tried,
-and the read was denied.
+00:00:33.933 --> 00:00:35.755
+Here on my statement, you can see
 
-00:00:42.700 --> 00:00:46.770
-On Friday, the fund buys back
-48,000 shares.
+00:00:35.767 --> 00:00:40.221
+my share of Friday’s sale
+comes to exactly 10,000 tokens.
 
-00:00:47.233 --> 00:00:51.163
-Each investor earns cash
-on the shares actually sold.
+00:00:40.233 --> 00:00:42.021
+That’s enough to cover the bill,
 
-00:00:51.833 --> 00:00:53.857
-Our buyer claims right away.
+00:00:42.033 --> 00:00:45.488
+so I click Claim
+to move them into my wallet.
 
-00:00:54.400 --> 00:00:55.770
-10,000.
+00:00:45.500 --> 00:00:48.955
+From there, I make
+a separate payment to my supplier.
 
-00:01:01.700 --> 00:01:04.070
-As the supplier, I match the payer
+00:00:48.967 --> 00:00:51.255
+If we switch over
+to my supplier’s view,
 
-00:01:04.088 --> 00:01:06.353
-and amount to my unpaid invoice.
+00:00:51.267 --> 00:00:54.521
+the receipt shows
+all 10,000 came through.
 
-00:01:06.371 --> 00:01:08.420
-I can see what you paid me.
+00:00:54.533 --> 00:00:56.655
+They can check that
+against the invoice
 
-00:01:08.900 --> 00:01:11.865
-This one matches. Release the shipment.
+00:00:56.667 --> 00:00:58.788
+without seeing my fund statement.
 
-00:01:12.867 --> 00:01:15.746
-Monday. New price, same order.
+00:00:58.800 --> 00:01:01.821
+On Monday, the fund buys
+the rest of my shares
 
-00:01:15.764 --> 00:01:18.833
-Our buyer gets another
-69,000 and change.
+00:01:01.833 --> 00:01:04.855
+and I collect the balance
+from the same order.
 
-00:01:19.667 --> 00:01:22.330
-All the shares in the order have settled.
+00:01:04.867 --> 00:01:07.755
+By then, my supplier’s
+already been paid.
 
-00:01:28.033 --> 00:01:30.294
-Both wallets show 10,000.
+00:01:07.767 --> 00:01:09.921
+To see why that receipt matters,
 
-00:01:30.567 --> 00:01:32.675
-Open all six decimals.
+00:01:09.933 --> 00:01:12.388
+take a look at
+this other buyer’s wallet.
 
-00:01:32.693 --> 00:01:34.801
-Exactly 10,000 here.
+00:01:12.400 --> 00:01:14.221
+It looks like they’ve got 10,000,
 
-00:01:34.819 --> 00:01:37.361
-And here, one millionth short.
+00:01:14.233 --> 00:01:16.221
+but that number’s rounded up.
 
-00:01:38.267 --> 00:01:40.836
-Window Two catches the shortfall.
+00:01:16.233 --> 00:01:17.788
+When I expand the balance,
 
-00:01:41.933 --> 00:01:43.678
-To test the supplier’s side,
+00:01:17.800 --> 00:01:21.321
+you can see they’re
+one millionth of a token short.
 
-00:01:43.696 --> 00:01:47.020
-we sent that request
-directly to the token contract.
+00:01:21.333 --> 00:01:24.321
+Window Two caught that
+and blocked the payment.
 
-00:01:47.700 --> 00:01:49.801
-Both transactions went through.
+00:01:24.333 --> 00:01:27.321
+So just for this test,
+we went outside the app
 
-00:01:49.819 --> 00:01:51.957
-Now open the supplier receipts.
+00:01:27.333 --> 00:01:31.121
+and asked the token contract
+to send all 10,000.
 
-00:01:59.167 --> 00:02:01.463
-The other receipt says zero.
+00:01:31.133 --> 00:01:32.621
+The request went through,
 
-00:02:01.481 --> 00:02:03.223
-That door stays shut.
+00:01:32.633 --> 00:01:35.855
+but this token sends
+the full amount or nothing.
 
-00:02:04.133 --> 00:02:07.066
-You can verify
-both test payments yourself.
+00:01:35.867 --> 00:01:39.388
+So when we open the second receipt,
+it shows zero.
 
-00:02:07.084 --> 00:02:09.792
-The suppliers published
-these two receipts.
+00:01:39.400 --> 00:01:41.488
+We’ve published both test receipts
+
+00:01:41.500 --> 00:01:45.167
+so you can check them here
+without connecting a wallet.

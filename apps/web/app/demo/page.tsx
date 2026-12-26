@@ -16,7 +16,7 @@ export const metadata: Metadata = {
       path: "/film/poster.webp",
       width: 1920,
       height: 1080,
-      alt: "Can you pay $10,000 before Monday? A truck waits at the loading bay.",
+      alt: "Paying a $10,000 bill on Friday. A truck waits at loading bay 02.",
     },
   ),
 };
