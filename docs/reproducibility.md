@@ -46,8 +46,9 @@ npm run test:web
 
 `build:pages` sets `NEXT_PUBLIC_BASE_PATH=/window-two`. The [export checker](../scripts/check-export.mjs)
 validates `apps/web/out` for routes, local links and assets, the 404 page, file
-sizes, build-machine paths and identical license text. It checks MP4 fast start and duration, captions
-and transcript consistency, and rejects links to `/demo/` from product pages.
+sizes, build-machine paths and identical license text. It checks MP4 fast start and duration, matches
+each spoken passage to its captions, verifies the on-screen text and descriptions in the transcript,
+and rejects links to `/demo/` from product pages.
 The [browser tests](../tests/web/) serve that export at `http://127.0.0.1:4187/window-two/`
 and exercise playback, seeking, captions, wallet flows with fixtures and axe accessibility checks.
 

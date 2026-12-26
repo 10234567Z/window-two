@@ -6,12 +6,12 @@ import { base } from "@/lib/paths";
 import Player from "./Player";
 import styles from "./demo.module.css";
 
-const title = "Can you pay $10,000 before Monday?";
+const title = "Selling fund shares to pay a Friday bill";
 export const metadata: Metadata = {
   title,
   ...preview(
     `${title} · Window Two`,
-    "Follow a supplier payment from a partially funded redemption on BSC testnet.",
+    "You collect money for the shares your fund buys on Friday, pay your supplier, then collect the rest on Monday. A walkthrough with test tokens.",
     {
       path: "/film/poster.webp",
       width: 1920,
@@ -36,8 +36,12 @@ export default function Demo() {
         </header>
         <main>
           <h1 id="film-title">
-            Can you pay $10,000 <em>before Monday?</em>
+            Selling fund shares <em>to pay a Friday bill</em>
           </h1>
+          <p className={styles.intro}>
+            You collect the first payment on Friday, pay your supplier, then collect the rest on
+            Monday.
+          </p>
           <Player />
         </main>
       </div>

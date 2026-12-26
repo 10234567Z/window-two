@@ -22,7 +22,7 @@ test("cold load presents a paused, captioned film with local media and links", a
   await page.setViewportSize({ width: 1280, height: 640 });
   await page.goto("demo/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Can you pay $10,000 before Monday?",
+    "Selling fund shares to pay a Friday bill",
   );
   const video = page.locator("video");
   await expect(video).toBeInViewport({ ratio: 1 });
@@ -59,7 +59,7 @@ test("cold load presents a paused, captioned film with local media and links", a
     "href",
     "/window-two/",
   );
-  await expect(page.getByRole("link", { name: /public transactions/ })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Check both receipts" })).toHaveAttribute(
     "href",
     "/window-two/evidence/",
   );
@@ -82,6 +82,25 @@ test("cold load presents a paused, captioned film with local media and links", a
     .toBeGreaterThan(0);
 });
 
+test("the separate test explains why the second supplier got zero, including without video", async ({
+  page,
+}) => {
+  await page.route("**/film/window-two.mp4", (route) => route.abort());
+  await page.goto("demo/");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("read the transcript");
+  const summary = page.getByRole("region", { name: /Why do both supplier transactions/ });
+  await expect(summary).toContainText("Only the first supplier got paid.");
+  await expect(summary).toContainText("The app blocked the payment.");
+  await expect(summary).toContainText("0.000001 short, so the supplier received zero.");
+  const transcript = page.getByRole("region", { name: "Transcript" });
+  await expect(transcript.getByRole("button").first()).toBeDisabled();
+  await expect(transcript.getByText("Separate test: just short")).toBeVisible();
+  await expect(transcript).toContainText("We’ll follow the first investor");
+  await expect(transcript).toContainText("On screen: You send the 10,000 tokens");
+  await expect(transcript).toContainText("On screen: A different buyer owes 10,000.");
+  await expect(transcript).toContainText("On screen: This token sends the full amount or zero.");
+});
+
 test("keyboard and pointer chapter jumps start playback and track native seeks", async ({
   page,
 }) => {
@@ -102,6 +121,19 @@ test("keyboard and pointer chapter jumps start playback and track native seeks",
   await expect(chapters.nth(1)).not.toHaveAttribute("aria-current", "step");
 });
 
+test("the whole player fits on a phone in landscape", async ({ page }) => {
+  await page.goto("demo/");
+  await page.evaluate(() => document.fonts.ready);
+  for (const [width, height] of [
+    [568, 320],
+    [667, 375],
+    [844, 390],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(page.locator("video")).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test("mobile transcript timestamps return to the inline film and play the selected line", async ({
   page,
 }) => {
@@ -114,11 +146,19 @@ test("mobile transcript timestamps return to the inline film and play the select
   const transcript = page.getByRole("region", { name: "Transcript" });
   await expect(transcript.getByRole("heading", { level: 2 })).toBeInViewport();
   const lines = timing.chapters.flatMap((chapter) => chapter.lines);
-  const index = Math.floor(lines.length / 2);
+  const index = lines.findIndex((line) => line.text.startsWith("This token sends"));
+  expect(index).toBeGreaterThan(0);
   await expect(transcript.getByRole("button")).toHaveCount(lines.length);
   const line = transcript.locator("p").nth(index);
   await expect(line).toContainText(lines[index].text);
   await line.getByRole("button").click();
   await expectPlayingFrom(video, lines[index].at);
   await expect(video).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: /Play from .*Separate test/ })).toHaveAttribute(
+    "aria-current",
+    "step",
+  );
+  await expect
+    .poll(() => video.evaluate((v: HTMLVideoElement) => v.textTracks[0].activeCues?.length))
+    .toBe(0);
 });

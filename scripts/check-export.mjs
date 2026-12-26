@@ -172,22 +172,47 @@ for (const [i, chapter] of chapters.entries()) {
   assert(Number.isFinite(chapter.at) && chapter.at < next, `Invalid chapter time ${i}`);
   assert(chapter.name.trim() && chapter.lines.length, `Empty chapter ${i}`);
   let previous = -1;
-  for (const { at, text } of chapter.lines) {
+  for (const { at, text, onScreen, description } of chapter.lines) {
     assert(
       Number.isFinite(at) && at >= chapter.at && at > previous && at < next && text.trim(),
       `Invalid line: ${text}`,
+    );
+    assert(onScreen === undefined || onScreen === true, `Invalid on-screen marker at ${at}s`);
+    assert(
+      description === undefined ||
+        (!onScreen && typeof description === "string" && description.trim()),
+      `Invalid scene description at ${at}s`,
     );
     previous = at;
   }
 }
 const transcript = chapters.flatMap(({ lines }) => lines);
 const words = (items) => normalize(items.map(({ text }) => text).join(" "));
-assert.equal(words(cues), words(transcript), "Captions differ from transcript");
+const passages = demo.querySelectorAll("#transcript ~ div p[data-at]");
+assert.equal(passages.length, transcript.length, "Missing transcript lines");
+assert.equal(
+  words(cues),
+  words(transcript.filter((line) => !line.onScreen)),
+  "Captions differ from spoken transcript",
+);
 // A transcript timestamp can cover several shorter cues. The film opens with a short pause.
 for (const [i, line] of transcript.entries()) {
   const next = transcript[i + 1]?.at ?? duration;
   const group = cues.filter((cue) => cue.start >= line.at && cue.start < next);
   const label = `Transcript at ${line.at}s`;
+  const passage = passages[i];
+  assert.equal(passage.getAttribute("data-at"), String(line.at), `${label}: wrong seek time`);
+  const visible = line.onScreen ? `On screen: ${line.text}` : line.text;
+  const note = line.description ? ` On screen: ${line.description}` : "";
+  assert.equal(
+    normalize(passage.querySelector(":scope > span")?.text ?? ""),
+    normalize(visible + note),
+    `${label}: stale transcript or scene description`,
+  );
+  if (line.onScreen) {
+    assert.equal(group.length, 0, `${label}: unexpected captions over on-screen text`);
+    continue;
+  }
   assert.equal(words(group), normalize(line.text), `${label}: missing or misplaced captions`);
   assert(group[0].start - line.at <= (i === 0 ? 0.5 : 0.25), `${label}: late first caption`);
   assert(group.at(-1).stop <= next, `${label}: caption runs into the next line`);
