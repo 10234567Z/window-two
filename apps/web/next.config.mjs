@@ -23,8 +23,17 @@ export default {
     "@window-two/settlement",
   ],
   webpack(config, { isServer, webpack }) {
-    // The browser relayer includes a worker and never uses Node's fs/worker_threads.
-    if (!isServer) config.plugins.push(new webpack.IgnorePlugin({ resourceRegExp: /^node:/ }));
+    if (!isServer) {
+      // The browser uses embedded WASM. Exclude the SDK's Node-only URL resolver:
+      // webpack otherwise publishes the absolute path to its import.meta.url.
+      config.plugins.push(
+        new webpack.IgnorePlugin({ resourceRegExp: /^node:/ }),
+        new webpack.IgnorePlugin({
+          resourceRegExp: /\/wasm\/wasmBaseUrl\.js$/,
+          contextRegExp: /[\\/]@fhevm[\\/]sdk[\\/]/,
+        }),
+      );
+    }
     return config;
   },
 };
