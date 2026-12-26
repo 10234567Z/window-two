@@ -157,20 +157,19 @@ export async function verifyPublished(client: PublicClient, ref: PublishedPaymen
 
   const calls = [payment, ask, publish];
   const heights = [...new Set(calls.map((call) => call.blockNumber))];
-  await Promise.all(
-    heights.map(async (blockNumber) => {
-      await checkImplementation(client, blockNumber);
-      const block = await client.getBlock({ blockNumber, includeTransactions: false });
-      for (const call of calls) {
-        if (call.blockNumber !== blockNumber) continue;
-        if (
-          block.number !== blockNumber ||
-          block.hash !== call.blockHash ||
-          block.transactions[call.transactionIndex] !== call.hash
-        )
-          throw Error("Published payment transaction no longer canonical.");
-      }
-    }),
-  );
+  // Public archive nodes can rate-limit a burst of historical slot reads.
+  for (const blockNumber of heights) {
+    await checkImplementation(client, blockNumber);
+    const block = await client.getBlock({ blockNumber, includeTransactions: false });
+    for (const call of calls) {
+      if (call.blockNumber !== blockNumber) continue;
+      if (
+        block.number !== blockNumber ||
+        block.hash !== call.blockHash ||
+        block.transactions[call.transactionIndex] !== call.hash
+      )
+        throw Error("Published payment transaction no longer canonical.");
+    }
+  }
   return { receipt, amount, requestBlock: ask.blockNumber, disclosureBlock: publish.blockNumber };
 }

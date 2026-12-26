@@ -67,6 +67,34 @@ test("a pending receipt stays pending when no provider has it", async (t) => {
   );
 });
 
+test("pruned storage and a rate limit fall back without changing the block or slot", async (t) => {
+  const calls = providers(t, (i, id) => {
+    if (i < urls.length - 1)
+      return Response.json({
+        jsonrpc: "2.0",
+        id,
+        error: { code: -32000, message: "missing trie node" },
+      });
+    if (i === urls.length - 1) return new Response("Too many requests", { status: 429 });
+    return ok(id, hash);
+  });
+  const word = await network().getStorageAt({ address: WRAPPER, slot: zeroHash, blockNumber: 7n });
+  assert.equal(word, hash);
+  const expected = [
+    ...urls.slice(0, -1),
+    "https://bsc-testnet.rpc.sentio.xyz/",
+    "https://bsc-testnet.drpc.org/",
+  ];
+  assert.deepEqual(
+    calls,
+    expected.map((url) => ({
+      url,
+      method: "eth_getStorageAt",
+      params: [WRAPPER, zeroHash, "0x7"],
+    })),
+  );
+});
+
 test("a reverted receipt or an unexpected storage word is conclusive", async (t) => {
   const calls = providers(t, (i, id) =>
     ok(id, i === 0 ? { transactionHash: hash, status: "0x0", logs: [] } : zeroHash),
