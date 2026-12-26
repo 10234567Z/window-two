@@ -10,6 +10,7 @@ import {
   type Address,
   type Hex,
   type PublicClient,
+  type Transport,
 } from "viem";
 import { bscTestnet } from "viem/chains";
 
@@ -22,21 +23,55 @@ export const RPCS = [
 ] as const;
 export const EXPLORER = "https://testnet.bscscan.com";
 
+const indexedReads = new Set([
+  "eth_getTransactionByHash",
+  "eth_getTransactionReceipt",
+  "eth_getBlockByNumber",
+  "eth_getStorageAt",
+]);
+
+// A lagging node can return HTTP 200 and a null result for a mined transaction.
+// Let the final provider return null normally so viem still recognizes pending receipts.
+function nextOnMissing(connect: Transport): Transport {
+  async function checked<T>(method: string, pending: Promise<T>): Promise<T> {
+    const result = await pending;
+    if (result == null && indexedReads.has(method))
+      throw Error("Record unavailable from this node.");
+    return result;
+  }
+  return (config) => {
+    const rpc = connect(config);
+    return {
+      ...rpc,
+      request: (args, options) => checked(args.method, rpc.request(args, options)),
+    };
+  };
+}
+
 export function network(): PublicClient {
   return createPublicClient({
     chain: bscTestnet,
     pollingInterval: 1_600,
     cacheTime: 0,
     transport: fallback(
-      RPCS.map((url, i) =>
-        http(url, {
+      RPCS.map((url, i) => {
+        const provider = http(url, {
           retryCount: 0,
           timeout: 12_000,
           // Submit a signed transaction once. A lost response requires hash recovery.
           methods:
-            i === 0 ? undefined : { exclude: ["eth_sendRawTransaction", "eth_sendTransaction"] },
-        }),
-      ),
+            i === 0
+              ? undefined
+              : {
+                  exclude: [
+                    "eth_sendRawTransaction",
+                    "eth_sendRawTransactionSync",
+                    "eth_sendTransaction",
+                  ],
+                },
+        });
+        return i === RPCS.length - 1 ? provider : nextOnMissing(provider);
+      }),
       {
         retryCount: 0,
       },

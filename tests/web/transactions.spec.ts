@@ -7,6 +7,7 @@ import {
   toHex,
   type Hex,
 } from "viem";
+import { RPCS } from "@window-two/settlement/network";
 import { expect, test } from "./fixtures";
 import { address, connect, inject, methods } from "./wallet";
 
@@ -97,14 +98,21 @@ test("pending hash survives reload and excludes another payment even after a fai
     `https://testnet.bscscan.com/tx/${hash}`,
   );
   let result: unknown = null;
-  await page.route("https://bsc-testnet-dataseed.bnbchain.org/", async (route) => {
-    const { method, id, params } = route.request().postDataJSON();
-    if (method !== "eth_getTransactionReceipt") return route.fallback();
-    expect(params).toEqual([hash]);
-    await route.fulfill({ json: { jsonrpc: "2.0", id, result } });
-  });
+  const urls = RPCS.map((url) => new URL(url).href);
+  const checks: string[] = [];
+  await page.route(
+    (url) => urls.includes(url.href),
+    async (route) => {
+      const { method, id, params } = route.request().postDataJSON();
+      if (method !== "eth_getTransactionReceipt") return route.fallback();
+      checks.push(route.request().url());
+      expect(params).toEqual([hash]);
+      await route.fulfill({ json: { jsonrpc: "2.0", id, result } });
+    },
+  );
   await check.click();
   await expect(page.getByRole("main").getByRole("alert")).toContainText("Confirmation is pending");
+  expect(checks).toEqual(urls);
   // A receipt for a different hash cannot prove a speed-up after reload.
   result = {
     transactionHash: "0x" + "b".repeat(64),
@@ -116,6 +124,7 @@ test("pending hash survives reload and excludes another payment even after a fai
   await check.click();
   await expect(check).toBeEnabled();
   await expect(page.getByRole("main").getByRole("alert")).toContainText("Confirmation is pending");
+  expect(checks).toEqual([...urls, urls[0]]);
   await expect(review).toBeDisabled();
   expect(await page.evaluate((key) => sessionStorage.getItem(key), key)).toBe(hash);
   expect(await methods(page)).not.toContain("eth_sendTransaction");
