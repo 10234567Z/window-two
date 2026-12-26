@@ -40,8 +40,8 @@ export default function Overview() {
             <em>as it clears.</em>
           </h1>
           <p>
-            Claim your share of each fund payment while the rest stays invested. Keep your
-            withdrawal amount private.
+            Claim your share of each payment while the rest stays invested. The group total is
+            public. Your statement stays between you and the registrar.
           </p>
           <div className={styles.cta}>
             <Link href="/orders/" className="button">
