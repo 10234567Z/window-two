@@ -1,0 +1,35 @@
+.term,
+.promise {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.term {
+  border-top: 1px solid #38505a;
+  padding-top: 20px;
+}
+.term svg {
+  margin-top: 3px;
+  color: var(--lime);
+}
+.term p {
+  color: #c2d4ce;
+  font-size: 14px;
+  margin-top: 4px;
+}
+.promise,
+.linkBox,
+.review {
+  background: var(--soft);
+  border-radius: 8px;
+  padding: 16px;
+  color: var(--pine);
+  font-size: 14px;
+}
+.promise svg {
+  margin-top: 3px;
+}
+.review {
+  font-size: 14px;
+  color: var(--navy);
+}
