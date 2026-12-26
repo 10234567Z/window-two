@@ -520,10 +520,9 @@ code,
   z-index: 100;
   padding: 10px;
   background: var(--lime);
-  transform: translateY(-160%);
 }
-.skip:focus {
-  transform: translateY(0);
+.skip:not(:focus) {
+  clip-path: inset(50%);
 }
 .eyebrow {
   color: var(--pine);

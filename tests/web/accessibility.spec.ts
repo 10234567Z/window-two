@@ -57,9 +57,13 @@ test("keyboard opens the wallet dialog, tabs through help and restores focus on 
 
 test("skip link bypasses navigation without opening an order", async ({ page }) => {
   await page.goto("orders/");
+  const skip = page.getByRole("link", { name: "Skip to content" });
+  await expect(skip).toHaveCSS("clip-path", "inset(50%)");
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await expect(skip).toBeFocused();
+  await expect(skip).toHaveCSS("clip-path", "none");
   await page.keyboard.press("Enter");
+  await expect(skip).toHaveCSS("clip-path", "inset(50%)");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Create an order" })).toBeFocused();
   await expect(page.getByRole("textbox", { name: /Order ID/ })).toBeVisible();
