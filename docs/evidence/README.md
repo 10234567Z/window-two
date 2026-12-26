@@ -1,8 +1,17 @@
 # Verify the settlement records
 
-Both supplier transfers succeeded on **BSC testnet (chain 97)**. The suppliers published how much actually moved: **10,000 cUSDCMock** for `main` (BAY-02-M) and **0** for `control` (BAY-02-C). The two fictional invoices each ask for 10,000. Only the disclosure establishes the amount received.
+In the Friday example on **BSC testnet (chain 97)**, an investor sells shares in a fund that allows partial payouts. The investor collects Friday’s proceeds, then pays a supplier in a separate transaction. On Monday the fund buys the remaining shares and the investor collects the rest from the same order.
 
-On the app’s [Evidence page](https://10234567z.github.io/window-two/evidence/), choose **Verify both receipts**. Under **Trace a redemption**, select each order and choose **Verify order**. These checks read the chain without connecting a wallet. For the full index of contract calls, use the CLI below.
+## Why do both supplier transactions say “Success”?
+
+The second transaction was a separate test. Both fictional invoices asked for **10,000.000000 cUSDCMock**. A different buyer had **9,999.999999**, just **0.000001** short. The app blocked the payment. The test operator deliberately sent the request directly to the confidential test token to see what the supplier could verify.
+
+**“Success” means the token ran the request.** Both calls ran. This token moves the full amount or zero and encrypts the result. The suppliers disclosed those results so anyone can check how much arrived:
+
+- **Friday example** (`main`, BAY-02-M): the supplier received **10,000.000000 cUSDCMock**.
+- **Separate test** (`control`, BAY-02-C): the supplier received **0.000000 cUSDCMock**.
+
+On the app’s [Evidence page](https://10234567z.github.io/window-two/evidence/), choose **Verify both receipts**. Under **Check the fund order**, select each order and choose **Verify order**. These checks read the chain without connecting a wallet. For the full index of contract calls, use the CLI below.
 
 ## Check the full index
 

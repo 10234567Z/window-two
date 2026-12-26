@@ -1,32 +1,34 @@
 # Window Two
 
-**Confidential partial fund redemptions on BNB Smart Chain testnet, powered by Zama FHE.**
+You’re selling fund shares and owe a supplier $10,000 on Friday. If your fund allows partial payouts, Window Two lets you collect money as the fund buys back your shares. The fund decides when to buy. Window Two can’t speed up a sale or lend you money.
 
-[Open Window Two](https://10234567z.github.io/window-two/) · [Verify the transactions](https://10234567z.github.io/window-two/evidence/) · [Film · 2:57](https://10234567z.github.io/window-two/demo/) · [Operating guide](docs/operating-guide.md)
+1. **Friday: collect the first payment.** The fund buys some of your shares. You claim 10,000 test tokens (cUSDCMock) into your wallet.
+2. **Friday: pay the supplier.** You send the tokens in a separate transaction. The supplier can check what arrived without seeing your fund statement.
+3. **Monday: collect the rest.** The fund buys your remaining shares at a new price. You collect another 69,306.978698 tokens from the same order.
 
-A fund buys back some shares on Friday and the rest on Monday. Can a holder pay a supplier on Friday without handing over a fund statement?
+In this BNB Smart Chain testnet example, four investors pool their instructions in one order. Window Two uses Zama FHE to keep each investor’s share count and payouts encrypted.
 
-Window Two lets four holders pool encrypted instructions. As the fund pays each installment, a holder can claim the proceeds from shares already sold. The remaining shares stay in the same order. A supplier can open the amount received and compare it with an unpaid invoice.
+[Open Window Two](https://10234567z.github.io/window-two/) · [Verify the transactions](https://10234567z.github.io/window-two/evidence/) · [Watch the film](https://10234567z.github.io/window-two/demo/) · [Operating guide](docs/operating-guide.md)
 
-[![Window Two. Your cash, as it clears. A truck waits at a loading bay.](apps/web/public/window-two.png)](https://10234567z.github.io/window-two/)
+[![Window Two. When a fund pays in parts. A truck waits at a loading bay.](apps/web/public/window-two.png)](https://10234567z.github.io/window-two/)
 
-## Two successful transactions. One paid invoice.
+## Why do both supplier transactions say “Success”?
 
-We ran two orders with the same public totals. In the second, we shifted **0.000001 share** from one holder to another. After the first installment, both buyers saw `10,000.00` in the rounded wallet preview.
+**Only the first supplier got paid.** The second transaction came from a separate test with a different buyer. We kept the public order totals the same but shifted **0.000001 share** from one investor to another. Both wallet previews showed `10,000.00`, but the second buyer was **0.000001 cUSDCMock short** of the 10,000.000000 invoice.
 
-| Test invoice | Exact buyer balance | Transfer status                                                                                              |                                                                                                  Supplier received |
+The app blocked that payment. To test what the supplier would see, the [test operator](docs/testnet.md) deliberately sent the request directly to the confidential test token. **“Success” means the token ran the request.** This token moves the full amount or zero and encrypts the result. Both calls ran, each using 581,902 gas. The suppliers published the amounts below.
+
+| Test invoice | Exact buyer balance | Transaction status                                                                                           |                                                                                                  Supplier received |
 | ------------ | ------------------: | ------------------------------------------------------------------------------------------------------------ | -----------------------------------------------------------------------------------------------------------------: |
 | BAY-02-M     |       10,000.000000 | [Success](https://testnet.bscscan.com/tx/0x10194ea5c7c291a134a19580f4ae1712ce3a02db808ade7999997369282f8a65) | [10,000.000000](https://testnet.bscscan.com/tx/0x1541f5ba8d775a13e58352379eb57838c63a655f34e32aa4cd67fd637d73ed85) |
 | BAY-02-C     |        9,999.999999 | [Success](https://testnet.bscscan.com/tx/0x0c33a1627cc29101d67e544d40e0fd00c1a0d3553f74937279ea59b50238f979) |      [0.000000](https://testnet.bscscan.com/tx/0xa90a84899d50044b118e0d2059b014dd754c0e5d4c64d5fbb7623b421383897f) |
-
-Both invoices asked for 10,000 cUSDCMock. The app blocked the second payment. To test the supplier’s side, the [test operator](docs/testnet.md) deliberately submitted the underfunded request directly to the wrapper. Each transaction used 581,902 gas. Only the first transferred value.
 
 One operator controlled all the test accounts. The balances above are private observations from [published synthetic inputs](docs/protocol.md#reproducible-ledger-fixtures). The suppliers **permanently disclosed both transfer results** for independent verification. The public receipts establish how much moved between those addresses. They cannot establish the buyers’ starting balances, the source of the funds or the terms of an invoice.
 
 ## Verify without a wallet
 
 1. Open [Evidence](https://10234567z.github.io/window-two/evidence/) and select **Verify both receipts**. Each check follows the encrypted output of the original transfer through the supplier’s disclosure request to the signed amount accepted on chain.
-2. Under **Trace a redemption**, verify each order. Inspect the four encrypted submissions, direct access grants, signed release, underlying cash movements and encrypted claim receipts. **Test private access** tries a fresh, unlisted address against one reservation. Only an explicit access denial counts as a refusal.
+2. Under **Check the fund order**, verify each order. Inspect the four encrypted submissions, direct access grants, signed release, underlying cash movements and encrypted claim receipts. **Test private access** tries a fresh, unlisted address against one reservation. Only an explicit access denial counts as a refusal.
 3. Compare [Fund records](https://10234567z.github.io/window-two/records/) with the [historical balances](docs/archives.md). Two Ethereum JAAA credits were **72 hours, 56 minutes and 12 seconds** apart, with two withdrawals in between. A separate BSC mainnet example combines two credits into one withdrawal.
 
 The [field notes](docs/field-notes.md) explain how those observations informed the test. The orders use a dedicated mock fund, test tokens, fictional invoices and a compressed schedule. The historical funds are independent of Window Two.

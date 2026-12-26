@@ -1,10 +1,14 @@
-# Two successful transactions. One paid invoice.
+# Selling fund shares: what can you spend on Friday?
 
-In a BSC testnet experiment, two fictional buyers each tried to pay a supplier 10,000.000000 cUSDCMock. These tokens have no real monetary value. Both balances rounded to **10,000.00** before payment. Both transactions succeeded. Each used **581,902 gas**.
+You’re selling fund shares and a supplier’s invoice is due Friday. Your fund allows partial payouts. On Friday it buys some of your shares, and you collect **10,000.000000 cUSDCMock** in your wallet. You pay the supplier in a separate transaction. On Monday the fund buys your remaining shares at a new price, and you collect the rest from the same order.
 
-One supplier received **10,000.000000**. The other received **zero**.
+This BSC testnet example uses fictional invoices and tokens with no real monetary value. The fund decides when to buy the shares and at what price.
 
-The second buyer was short by one millionth of a token. The app’s six-decimal payment check caught the shortfall. To see what a supplier could learn from a successful transaction alone, we deliberately bypassed that check in the test runner and asked the confidential token wrapper to send the full amount. The wrapper transferred zero and recorded that result under encryption.
+## A separate test: what if the buyer is just short?
+
+A different buyer owed another supplier the same **10,000.000000 cUSDCMock**. Both wallet previews rounded to **10,000.00**, but this buyer had **9,999.999999**. The app checked all six decimal places and blocked the payment. To test the supplier’s receipt check, the test operator deliberately sent the full request directly to the confidential test token.
+
+Both transactions showed **“Success”** because the token ran both requests. Each used **581,902 gas**. This token moves the full amount or zero and encrypts the result. The first supplier received **10,000.000000**. Because the second buyer was **0.000001** short, the second supplier received **0.000000**.
 
 That leaves a supplier with a practical question: what evidence is good enough to release the goods?
 
