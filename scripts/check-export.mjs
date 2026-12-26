@@ -159,7 +159,7 @@ const cues = blocks.map((block) => {
   const text = normalize(lines.join(" "));
   assert(text && start >= end && stop > start && stop <= duration + 0.1, `Invalid cue: ${block}`);
   end = stop;
-  return { start, text };
+  return { start, stop, text };
 });
 const titles = demo.querySelectorAll("#transcript ~ div h3").map((el) => el.text);
 assert.deepEqual(
@@ -183,9 +183,14 @@ for (const [i, chapter] of chapters.entries()) {
 const transcript = chapters.flatMap(({ lines }) => lines);
 const words = (items) => normalize(items.map(({ text }) => text).join(" "));
 assert.equal(words(cues), words(transcript), "Captions differ from transcript");
-if (cues.length === transcript.length) {
-  for (const [i, cue] of cues.entries())
-    assert(Math.abs(cue.start - transcript[i].at) < 0.25, `Caption ${i + 1} out of sync`);
+// A transcript timestamp can cover several shorter cues. The film opens with a short pause.
+for (const [i, line] of transcript.entries()) {
+  const next = transcript[i + 1]?.at ?? duration;
+  const group = cues.filter((cue) => cue.start >= line.at && cue.start < next);
+  const label = `Transcript at ${line.at}s`;
+  assert.equal(words(group), normalize(line.text), `${label}: missing or misplaced captions`);
+  assert(group[0].start - line.at <= (i === 0 ? 0.5 : 0.25), `${label}: late first caption`);
+  assert(group.at(-1).stop <= next, `${label}: caption runs into the next line`);
 }
 console.log(
   `Checked ${pages.size} pages under ${base}, ${chapters.length} chapters, ${cues.length} captions.`,
