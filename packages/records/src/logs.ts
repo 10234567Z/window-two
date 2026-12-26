@@ -1,7 +1,7 @@
 import { concatHex, keccak256, numberToHex, toEventSelector, type Hex, type RpcLog } from "viem";
 import type { FundEvent } from "./cases.ts";
 
-const contracts = {
+export const contracts = {
   1: {
     vault: "0x4880799ee5200fc58da299e965df644fbf46780b",
     token: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
@@ -10,9 +10,9 @@ const contracts = {
     vault: "0xcbafe61d84c6fb88252a6adf1c9cb0b9d029cb99",
     token: "0x55d398326f99059ff775485246999027b3197955",
   },
-};
+} as const;
 
-const selectors = {
+export const selectors = {
   request: toEventSelector("RedeemRequest(address,address,uint256,address,uint256)"),
   claimable: toEventSelector("RedeemClaimable(address,uint256,uint256,uint256)"),
   withdraw: toEventSelector("Withdraw(address,address,address,uint256,uint256)"),
