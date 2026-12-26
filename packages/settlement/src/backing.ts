@@ -16,9 +16,8 @@ import { abi } from "./generated/abi.ts";
 import { identify } from "./identity.ts";
 import { assertChain, txId } from "./network.ts";
 import { MAX_CASH, type Installment, type Snapshot } from "./order.ts";
-import { IMPLEMENTATION, USDC, WRAPPER } from "./token.ts";
+import { checkImplementation, USDC, WRAPPER } from "./token.ts";
 
-const implementationSlot = "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc";
 const transfer = toEventSelector("Transfer(address,address,uint256)");
 const mint = toEventSelector("ConfidentialTransfer(address,address,bytes32)");
 const wrap = toEventSelector("Wrap(address,uint256,bytes32)");
@@ -149,12 +148,12 @@ export async function verifyBacking(
     throw Error(stale);
 
   const contract = { address: controller, abi, blockNumber };
-  const [fill, length, asset, cash, implementation] = await Promise.all([
+  const [fill, length, asset, cash] = await Promise.all([
     client.readContract({ ...contract, functionName: "fills", args: [row.index] }),
     client.readContract({ ...contract, functionName: "fillCount" }),
     client.readContract({ ...contract, functionName: "asset" }),
     client.readContract({ ...contract, functionName: "collectedCash" }),
-    client.getStorageAt({ address: WRAPPER, slot: implementationSlot, blockNumber: block }),
+    checkImplementation(client, block),
   ]);
   const values = [
     row.before,
@@ -170,8 +169,7 @@ export async function verifyBacking(
     !isAddressEqual(asset, USDC) ||
     cash !== snapshot.cash ||
     fill.length !== values.length ||
-    values.some((v, i) => v !== fill[i]) ||
-    implementation?.toLowerCase() !== padHex(IMPLEMENTATION).toLowerCase()
+    values.some((v, i) => v !== fill[i])
   )
     throw Error(stale);
   const logIndices = evidence(receipt, snapshot, row);

@@ -12,7 +12,7 @@ import {
   type PublicClient,
 } from "viem";
 import { assertChain, txId } from "./network.ts";
-import { IMPLEMENTATION, tokenAbi, WRAPPER } from "./token.ts";
+import { checkImplementation, tokenAbi, WRAPPER } from "./token.ts";
 
 export type PublishedPayment = {
   from: Address;
@@ -22,7 +22,6 @@ export type PublishedPayment = {
   disclosure: Hex;
 };
 
-const slot = "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc";
 const abi = parseAbi([
   "function requestDiscloseEncryptedAmount(bytes32)",
   "function discloseEncryptedAmount(bytes32,uint64,bytes)",
@@ -160,9 +159,7 @@ export async function verifyPublished(client: PublicClient, ref: PublishedPaymen
   const heights = [...new Set(calls.map((call) => call.blockNumber))];
   await Promise.all(
     heights.map(async (blockNumber) => {
-      const implementation = await client.getStorageAt({ address: WRAPPER, slot, blockNumber });
-      if (implementation?.toLowerCase() !== padHex(IMPLEMENTATION).toLowerCase())
-        throw Error("Unexpected historical cUSDCMock implementation.");
+      await checkImplementation(client, blockNumber);
       const block = await client.getBlock({ blockNumber, includeTransactions: false });
       for (const call of calls) {
         if (call.blockNumber !== blockNumber) continue;

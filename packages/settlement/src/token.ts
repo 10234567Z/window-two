@@ -3,6 +3,7 @@ import {
   erc20Abi,
   getAddress,
   isAddressEqual,
+  padHex,
   parseAbi,
   slice,
   zeroHash,
@@ -40,6 +41,17 @@ export const tokenAbi = parseAbi([
 ]);
 const token = { abi: tokenAbi, address: WRAPPER } as const;
 const usd = { abi: assetAbi, address: USDC } as const;
+
+/** Verify the wrapper at the referenced block, even if a later proxy upgrade has occurred. */
+export async function checkImplementation(client: PublicClient, blockNumber: bigint) {
+  const implementation = await client.getStorageAt({
+    address: WRAPPER,
+    slot: IMPL_SLOT,
+    blockNumber,
+  });
+  if (implementation?.toLowerCase() !== padHex(IMPLEMENTATION).toLowerCase())
+    throw Error("Unexpected historical cUSDCMock implementation.");
+}
 
 /** Recheck the dependency we rely on when wrapping new cash. A proxy can change. */
 export async function tokenStatus(client: PublicClient) {

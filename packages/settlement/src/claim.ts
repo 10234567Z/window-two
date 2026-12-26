@@ -13,9 +13,8 @@ import {
 import { abi } from "./generated/abi.ts";
 import { assertChain, txId } from "./network.ts";
 import type { Snapshot } from "./order.ts";
-import { IMPLEMENTATION, WRAPPER } from "./token.ts";
+import { checkImplementation, WRAPPER } from "./token.ts";
 
-const slot = "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc";
 const claim = encodeFunctionData({ abi, functionName: "claim" });
 const claimed = toEventSelector("Claimed(address,bytes32,uint64)");
 const transfer = toEventSelector("ConfidentialTransfer(address,address,bytes32)");
@@ -77,13 +76,7 @@ export async function verifyClaim(
   )
     throw Error(stale);
 
-  const implementation = await client.getStorageAt({
-    address: WRAPPER,
-    slot,
-    blockNumber: receipt.block,
-  });
-  if (implementation?.toLowerCase() !== padHex(IMPLEMENTATION).toLowerCase())
-    throw Error("Unexpected historical cUSDCMock implementation.");
+  await checkImplementation(client, receipt.block);
 
   await assertChain(client);
   const [canonical, current, head] = await Promise.all([
