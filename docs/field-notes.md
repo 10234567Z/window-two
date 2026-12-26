@@ -24,6 +24,8 @@ The [record verifier](../packages/records) checks block timestamps, transaction 
 
 Window Two models that gap between collecting cash and finishing a redemption. We used a mock fund, [published test inputs](protocol.md#reproducible-ledger-fixtures) and separate wallets controlled by one test runner. “Friday” and “Monday” label two installments in a compressed run. The experiment has no connection to either live vault.
 
+We divided the [two Ethereum request sizes](../packages/records/src/cases.ts) by ten to set the installments for one pooled order: 48,000 and 332,500 shares. We used the same scale for the two cash credits, rounding to six decimals. Monday’s 3,507,797.347068 USDC became 350,779.734707 USDCMock. The four individual instructions and the invoice amounts are fictional.
+
 Four holders submit encrypted share instructions, including one zero. Using Zama’s FHEVM, the controller makes a single result publicly decryptable: the total if it falls between 1,000 and 900,000 shares inclusive and the two smallest positions together cover at least 20% of the largest; otherwise zero. This checks concentration across addresses. It cannot establish independent ownership.
 
 Both buyers’ orders qualify at 380,500 shares each. A third test order with the same total concentrated 98% in one address. It released zero and was voided.
@@ -38,7 +40,7 @@ Move just 0.000001 share from the first instruction to the second. The first hol
 
 On a claim, the controller subtracts the wrapper’s encrypted **actual transfer** from outstanding credit and adds it to cumulative receipts. A zero transfer leaves the debt intact. Holders can read their own statements. The registrar can reconcile all four, but that role grants no access to subsequent supplier payments. Addresses, timing and aggregate fills remain public. Three holders who share their instructions can infer the fourth from a qualifying total.
 
-The supplier can open its own transfer without seeing the buyer’s fund statement. After two confirmations, the verifier checks the canonical receipt for a single matching wrapper transfer, decrypts its amount, then rechecks the event. Only exact equality with the invoice yields `ship`. A mismatch yields `hold`. A failed read yields no decision.
+The supplier can open its own transfer. That permission grants no access to the buyer’s fund statement. In this experiment anyone can also calculate the buyer’s sale from the published test inputs. After two confirmations, the verifier checks the canonical receipt for a single matching wrapper transfer, decrypts its amount, then rechecks the event. Only exact equality with the invoice yields `ship`. A mismatch yields `hold`. A failed read yields no decision.
 
 For this experiment, we used the supplier wallets to make both transfer amounts permanently public. On the [Evidence page](https://10234567z.github.io/window-two/evidence/), choose **Verify both receipts**. The verifier matches the encrypted result identifier in each `ConfidentialTransfer` to its later `AmountDisclosed` event. You can also [check the logs by hand](evidence/README.md#follow-one-supplier-payment-by-hand).
 
