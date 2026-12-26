@@ -1,0 +1,20 @@
+{
+  "name": "@window-two/settlement",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./network": "./src/network.ts",
+    "./token": "./src/token.ts",
+    "./transactions": "./src/transactions.ts"
+  },
+  "scripts": {
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@window-two/ledger": "*",
+    "@window-two/receipt": "*",
+    "viem": "2.58.15"
+  }
+}

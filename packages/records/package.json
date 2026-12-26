@@ -1,0 +1,14 @@
+{
+  "name": "@window-two/records",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@window-two/ledger": "*",
+    "viem": "2.58.15"
+  }
+}
