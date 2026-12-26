@@ -7,6 +7,8 @@
     "./node": "./src/node.ts"
   },
   "scripts": {
+    "test": "tsx --test test/*.test.ts",
+    "smoke": "tsx test/read-only.smoke.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
