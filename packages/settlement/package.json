@@ -5,14 +5,17 @@
   "exports": {
     ".": "./src/index.ts",
     "./network": "./src/network.ts",
+    "./preflight": "./src/preflight.ts",
     "./token": "./src/token.ts",
     "./transactions": "./src/transactions.ts"
   },
   "scripts": {
+    "smoke": "tsx test/preflight.smoke.ts",
     "test": "tsx --test test/*.test.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@window-two/fhe": "*",
     "@window-two/ledger": "*",
     "@window-two/receipt": "*",
     "viem": "2.58.15"
