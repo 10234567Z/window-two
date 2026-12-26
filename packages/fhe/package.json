@@ -1,0 +1,20 @@
+{
+  "name": "@window-two/fhe",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./browser": "./src/browser.ts",
+    "./node": "./src/node.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@fhevm/sdk": "0.13.9",
+    "@tanstack/query-core": "5.108.10",
+    "@zama-fhe/sdk": "3.10.0",
+    "ethers": "6.18.0",
+    "viem": "2.58.15",
+    "zod": "4.6.7"
+  }
+}
