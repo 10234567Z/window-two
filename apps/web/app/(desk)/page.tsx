@@ -7,24 +7,24 @@ import styles from "./overview.module.css";
 const tools = [
   {
     Icon: Plus,
-    label: "For registrars",
+    label: "For fund registrars",
     name: "Create an order",
     href: "/new/",
-    text: "Invite four holders, set the allocation order and fund each installment.",
+    text: "Invite four investors to sell shares together and pay for each batch the fund buys.",
   },
   {
     Icon: FileCheck2,
     label: "For suppliers",
     name: "Check a receipt",
     href: "/payments/",
-    text: "Open the amount your wallet received before you release a shipment.",
+    text: "Compare the amount your wallet received with the unpaid invoice before you ship.",
   },
   {
     Icon: KeyRound,
     label: "No wallet needed",
-    name: "Verify test orders",
+    name: "Verify test payments",
     href: "/evidence/",
-    text: "Trace two supplier payments on BSC testnet and test who can open a statement.",
+    text: "Check how much each supplier received and who can read an investor’s statement.",
   },
 ] as const;
 
@@ -33,23 +33,23 @@ export default function Overview() {
     <>
       <section className={styles.hero}>
         <div className={styles.copy}>
-          <div className="label eyebrow">Confidential fund redemptions</div>
+          <div className="label eyebrow">Selling your fund shares</div>
           <h1>
-            Your cash,
+            When a fund
             <br />
-            <em>as it clears.</em>
+            <em>pays in parts</em>
           </h1>
           <p>
-            Claim your share of each fund payment. Unsold shares stay in the same order. You and the
-            registrar can read your private statement.
+            If your fund buys back some of your shares today, Window Two lets you collect that money
+            now. Your unsold shares stay in the same order.
           </p>
           <div className={styles.cta}>
             <Link href="/orders/" className="button">
               Open an order <ArrowRight size={19} />
             </Link>
-            <Link href="/payments/#send" className={styles.send}>
-              Send a payment <ArrowUpRight size={17} />
-            </Link>
+            <a href="#example" className={styles.exampleLink}>
+              See an example
+            </a>
           </div>
         </div>
         <figure className={styles.print}>
@@ -65,6 +65,44 @@ export default function Overview() {
             </span>
           </figcaption>
         </figure>
+      </section>
+      <section
+        id="example"
+        aria-labelledby="example-title"
+        className={styles.example}
+        tabIndex={-1}
+      >
+        <div>
+          <div className="label eyebrow">Example · BSC testnet</div>
+          <h2 id="example-title">Imagine a $10,000 bill due Friday.</h2>
+          <p>
+            You’ve asked to sell some fund shares. Your fund allows partial payouts and decides when
+            to buy. Window Two can’t speed up a sale or lend you money.
+          </p>
+        </div>
+        <ol>
+          <li>
+            <h3>Friday · Collect the first fund payment</h3>
+            <p>The fund buys some of your shares. You claim 10,000 test tokens into your wallet.</p>
+          </li>
+          <li>
+            <h3>Friday · Pay the supplier separately</h3>
+            <p>
+              From your wallet, you{" "}
+              <Link className="link" href="/payments/#send">
+                send the 10,000 tokens
+              </Link>
+              . The supplier can check what arrived without seeing your fund statement.
+            </p>
+          </li>
+          <li>
+            <h3>Monday · Collect the rest</h3>
+            <p>
+              The fund buys your remaining shares at a new price. You collect the second payment
+              from the same order.
+            </p>
+          </li>
+        </ol>
       </section>
       <section aria-label="Workspace" className={styles.tools}>
         {tools.map(({ Icon, label, name, href, text }) => (
@@ -84,11 +122,10 @@ export default function Overview() {
       <section className={styles.context}>
         <div className="label eyebrow">From the fund records</div>
         <div className={styles.contextBody}>
-          <h2>What happens between Friday and Monday?</h2>
+          <h2>Do funds really pay in parts?</h2>
           <p>
-            In one public credit fund, almost 73 hours separated two settlements. Two accounts
-            withdrew cash in between. Inspect the original receipts, including the small differences
-            that affect how much can be paid.
+            Yes. In a separate fund’s public records, almost 73 hours passed between two payments.
+            Two accounts withdrew money while they still had shares waiting to sell.
           </p>
           <Link href="/records/" className="plainLink">
             Check historical transactions <ArrowRight size={17} />

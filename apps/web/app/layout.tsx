@@ -8,12 +8,12 @@ import { preview } from "@/lib/metadata";
 import { base } from "@/lib/paths";
 import "./global.css";
 
-const title = "Window Two — Confidential fund redemptions";
+const title = "Window Two — Collect fund payments in parts";
 export const metadata: Metadata = {
   title: { default: title, template: "%s · Window Two" },
   ...preview(
     title,
-    "Claim each funded installment of a pooled redemption. Keep client statements private and verify supplier payments on BSC testnet.",
+    "Collect money for shares your fund has bought back while the rest stay in the same order. Check a supplier payment on BSC testnet without sharing your fund statement.",
   ),
   icons: { icon: `${base}/mark.svg` },
   referrer: "no-referrer",

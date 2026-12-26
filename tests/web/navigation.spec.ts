@@ -1,5 +1,25 @@
 import { expect, test } from "./fixtures";
 
+test("the mobile example separates collecting from the fund and paying a supplier", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("./");
+  await page.getByRole("link", { name: "See an example" }).click();
+  const example = page.getByRole("region", { name: /bill due Friday/ });
+  await expect(example).toBeInViewport();
+  await expect(example.getByRole("heading", { level: 3 })).toHaveText([
+    "Friday · Collect the first fund payment",
+    "Friday · Pay the supplier separately",
+    "Monday · Collect the rest",
+  ]);
+  await expect(example).toContainText("can’t speed up a sale or lend you money");
+  await example.getByRole("link", { name: "send the 10,000 tokens" }).click();
+  await expect(page).toHaveURL(/\/payments\/#send$/);
+  await expect(page.getByRole("heading", { name: "Send a payment" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Connect payer" })).toBeVisible();
+});
+
 test("mobile menu moves focus and closes on Escape or when focus leaves", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("orders/");

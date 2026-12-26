@@ -5,7 +5,7 @@ const product = {
   path: "/window-two.png",
   width: 1200,
   height: 630,
-  alt: "Window Two. Your cash, as it clears. A freight truck waits at a loading bay.",
+  alt: "Window Two. When a fund pays in parts. A freight truck waits at a loading bay.",
 };
 
 export function preview(title: string, description: string, image = product): Metadata {
