@@ -7,6 +7,8 @@
     "@openzeppelin/contracts": "5.6.1"
   },
   "devDependencies": {
+    "@fhevm/forge": "0.14.2",
+    "@foundry-rs/forge": "1.7.1",
     "solc": "0.8.30"
   }
 }

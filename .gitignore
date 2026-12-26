@@ -18,4 +18,5 @@ next-env.d.ts
 .vercel/
 contracts/cache/
 contracts/broadcast/
+packages/settlement/src/generated/
 .turbo/

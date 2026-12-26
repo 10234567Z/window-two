@@ -12,6 +12,12 @@
     "node": ">=24.14.0"
   },
   "scripts": {
+    "compile": "node scripts/compile.mjs",
+    "test:contracts": "bash scripts/test-contracts.sh",
+    "predev": "npm run compile",
+    "prebuild": "npm run compile",
+    "pretypecheck": "npm run compile",
+    "pretest": "npm run compile",
     "dev": "npm run dev -w @window-two/web",
     "build": "npm run build -w @window-two/web",
     "format": "prettier --write .",

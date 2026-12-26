@@ -19,23 +19,13 @@ The backing check assumes the [reviewed proxy implementation's](https://sourcify
 
 `test/` uses Zama's `@fhevm/forge` **cleartext simulation**, including input and public proof verification, ACL and HCU limits. `LocalCash` is a test token with injectable failures. These tests do not run the BSC wrapper, a real coprocessor or a remote KMS.
 
-After the workspace's `npm ci`, use Forge 1.7.1 and native solc 0.8.30. Install the two test libraries once outside the source tree. From `contracts/` on Linux:
+After `npm ci` at the repository root, run:
 
 ```sh
-lab="$(cd .. && pwd)/.local/contract-tests"
-mkdir -p "$lab"
-npm install --prefix "$lab" --ignore-scripts @fhevm/forge@0.14.2
-curl -fsSL https://codeload.github.com/foundry-rs/forge-std/tar.gz/refs/tags/v1.12.0 -o "$lab/forge-std.tar.gz"
-echo "dbb032f958ad2b0e34b16dea1d7f827a4f9a6ce795070f7b3e9eae850032edb2  $lab/forge-std.tar.gz" | sha256sum -c - && tar -xzf "$lab/forge-std.tar.gz" -C "$lab"
+npm run test:contracts
+npm run test:contracts -- --match-test testMain --gas-report -vv
 ```
 
-Repeat offline with a local compiler:
+The script uses Forge 1.7.1, `@fhevm/forge` 0.14.2 and a checksum-pinned `forge-std` 1.12.0. On Linux x86-64 it fetches the checksum-pinned native compiler once. Elsewhere supply `SOLC=/path/to/solc` (0.8.30). Downloads are cached in `.local/forge`. The web build uses the npm compiler and does not need the native tools.
 
-```sh
-lab="$(cd .. && pwd)/.local/contract-tests"
-FOUNDRY_ALLOW_PATHS="[$lab]" forge test --root . --offline --use "$(command -v solc)" \
-  -R "@fhevm/forge/=$lab/node_modules/@fhevm/forge/src/" \
-  -R "forge-std/=$lab/forge-std-1.12.0/src/" -vv
-```
-
-`foundry.toml` sets `isolate = true` so transient permissions and dependency depth expire between transactions. Append `--match-test testMain --gas-report` for local gas and HCU readings. Neither measure predicts live transaction fees.
+`foundry.toml` sets `isolate = true` so transient permissions and dependency depth expire between transactions. Local gas and HCU readings do not predict live transaction fees.
