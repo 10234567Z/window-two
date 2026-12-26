@@ -116,6 +116,23 @@
   border-top: 1px solid var(--stroke);
   padding-top: 16px;
 }
+.permissions {
+  display: grid;
+  gap: 12px;
+  font-size: 14px;
+}
+.permissions .exposed {
+  color: var(--clay);
+}
+.permissions code {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.admission {
+  background: var(--soft);
+  padding: 14px;
+  border-radius: 8px;
+}
 @media (max-width: 750px) {
   .aggregates,
   .grid {

@@ -19,6 +19,7 @@ import { compact, message, utc } from "@/lib/human";
 import { useTransaction } from "@/lib/useTransaction";
 import { InstallmentMints } from "./InstallmentMints";
 import { NextAction } from "./NextAction";
+import { Permissions } from "./Permissions";
 import { StatementPanel } from "./Statement";
 import styles from "./orders.module.css";
 
@@ -296,6 +297,13 @@ export function Board({ hash, back }: { hash: string; back: () => void }) {
                   Who can see my amounts?
                 </Link>
               </section>
+              {data.submitted.some(Boolean) && (
+                <Permissions
+                  key={`${data.blockNumber}:${revision}:${account?.from}`}
+                  data={data}
+                  disabled={locked}
+                />
+              )}
             </aside>
           </div>
         </div>

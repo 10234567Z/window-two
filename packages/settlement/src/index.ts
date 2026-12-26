@@ -9,3 +9,4 @@ export {
 } from "./identity.ts";
 export * from "./order.ts";
 export { verifyMints } from "./mints.ts";
+export { ACL, reservationAccess, type ReservationAccess } from "./access.ts";
